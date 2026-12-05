@@ -26,7 +26,7 @@ h2{font-size:24px;margin:34px 0 12px}
 .sub{color:var(--sub);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--amb);outline-offset:2px}
-html{-webkit-tap-highlight-color:transparent}button,summary,a,.chip,.seg{-webkit-touch-callout:none}button:active,summary:active,.chip:active,.seg:active{opacity:.75}
+html{-webkit-tap-highlight-color:transparent}button,summary,a,.chip,.cnl{-webkit-touch-callout:none}button:active,summary:active,.chip:active,.cnl:active{opacity:.75}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hero{background:radial-gradient(120% 140% at 85% 10%,#2fd3c9 0,#00a19c 45%,#00706d 100%);color:#fff;padding:clamp(26px,4vw,48px) 0 84px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
@@ -208,7 +208,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 [hidden]{display:none!important}
 .tech.aud{background:#c98a12}
 .tech.proy{background:#2f6fb3}
-.segc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 10px}.seg{min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:16px;color:var(--sub);cursor:pointer}.seg[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cnlc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 10px}.cnl{margin:0;min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:16px;color:var(--sub);cursor:pointer}.cnl[aria-pressed=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .log .lday td{background:var(--tl);padding:9px 8px}.log .lday b{color:var(--td)}.log .lday span{float:right;font-size:13px;color:var(--sub)}.log .nw{white-space:nowrap}
 #lated input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;line-height:46px;padding:0 14px;font-size:16px;text-align:left;background:var(--bg)}
 #lated input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -303,7 +303,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 </section>
 
 <section id="v-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
-<div class="segc" role="group" aria-label="Dónde se vende"><button type="button" class="seg" data-c="tienda" aria-pressed="true">Tienda</button><button type="button" class="seg" data-c="internet" aria-pressed="false">Internet</button></div>
+<div class="cnlc" role="group" aria-label="Dónde se vende"><button type="button" class="cnl" data-c="tienda" aria-pressed="true">Tienda</button><button type="button" class="cnl" data-c="internet" aria-pressed="false">Internet</button></div>
 <div class="bar" role="group" aria-label="Filtrar">
 <button class="chip" data-f="all" aria-pressed="true">Todos</button>
 <button class="chip" data-f="lo" aria-pressed="false">A reponer</button>
@@ -497,8 +497,8 @@ $('list').addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='stk')setStock(id,e.target.value);else if(a==='dstk')setDev(id,e.target.value);else if(a==='min'){byId(S,id).min=Math.max(0,Math.floor(Number(e.target.value)||0));render()}});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{f=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render()}));
 $('q').addEventListener('input',render);
-document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{canal=b.dataset.c;try{localStorage.setItem('sh-canal',canal)}catch(e){}document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
-try{const c0=localStorage.getItem('sh-canal');if(c0==='internet'){canal=c0;document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c0))}}catch(e){}
+document.querySelectorAll('.cnl').forEach(b=>b.addEventListener('click',()=>{canal=b.dataset.c;try{localStorage.setItem('sh-canal',canal)}catch(e){}document.querySelectorAll('.cnl').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+try{const c0=localStorage.getItem('sh-canal');if(c0==='internet'){canal=c0;document.querySelectorAll('.cnl').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c0))}}catch(e){}
 $('prices').addEventListener('change',e=>{const id=e.target.dataset.pr;if(!id)return;byId(S,id)[e.target.dataset.f||'precio']=Math.max(0,Math.round(Number(e.target.value)||0));e.target.blur();render()});
 $('wsl').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.wk;if(!k)return;e.target.open?wkOpen.add(k):wkOpen.delete(k)},true);
 $('mes').addEventListener('change',e=>{sel=e.target.value;first=true;render()});
