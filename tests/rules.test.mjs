@@ -34,3 +34,14 @@ test('meses distintos no se mezclan', () => {
   const w = weeksOf('2026-12', [{ f: '2026-11-30', tot: 999, q: 1 }], 0, '2026-12-04');
   assert.equal(w.reduce((s, x) => s + x.tot, 0), 0);
 });
+
+test('código largo EAN-13: valida dígito verificador y dibuja 95 módulos', async () => {
+  const { eanNorm, ean13Bits, ean13Svg } = await import('../public/rules.js');
+  assert.equal(eanNorm('6942351427140'), '6942351427140');
+  assert.equal(eanNorm('694235142714'), null);          // falta un dígito
+  assert.equal(eanNorm('6942351427141'), null);         // verificador malo
+  assert.equal(eanNorm('036000291452'), '0036000291452'); // UPC-A
+  assert.equal(ean13Bits('4006381333931').length, 95);
+  assert.match(ean13Svg('6942351427140'), /^<svg/);
+  assert.equal(ean13Svg('123'), '');
+});

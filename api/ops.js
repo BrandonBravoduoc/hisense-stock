@@ -1,5 +1,5 @@
 import { db, send, checkToken, readBody, loadState } from './_lib.js';
-import { saleCalc, dedFor, TIPOS, VEND } from '../public/rules.js';
+import { saleCalc, dedFor, TIPOS, VEND, eanNorm } from '../public/rules.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const int = (v, min = -1e9, max = 1e9) => { const n = Number(v); if (!Number.isInteger(n) || n < min || n > max) throw new Error('Número inválido'); return n; };
@@ -65,8 +65,10 @@ async function apply(c, op) {
     }
     case 'product.codes': {
       await product(c, op.product_id);
+      const largo = txt(op.cod_largo, 40);
+      if (largo && !eanNorm(largo)) throw new Error('Código largo inválido: debe ser un EAN-13 con su dígito verificador');
       await c.query('UPDATE products SET cod_corto = $2, cod_largo = $3, updated_at = now() WHERE id = $1',
-        [String(op.product_id), txt(op.cod_corto, 40) || null, txt(op.cod_largo, 40) || null]);
+        [String(op.product_id), txt(op.cod_corto, 40) || null, largo ? eanNorm(largo) : null]);
       return;
     }
     default: throw new Error('Operación desconocida');
