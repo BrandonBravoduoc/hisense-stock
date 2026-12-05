@@ -56,5 +56,17 @@ test('flujo completo de la API', { skip }, async () => {
   assert.equal(r.body.state.products.find(p => p.id === pid).cod_largo, '6942351427140');
   assert.equal(r.body.rejected.length, 1);
 
+  // Devoluciones: son parte del stock total y no se venden por Boleta.
+  const op = (type, delta) => ({ id: randomUUID(), type, product_id: pid, delta });
+  r = await call(ops, 'POST', { ops: [op('dev.adjust', -999), op('stock.adjust', -999), op('stock.adjust', 3), op('dev.adjust', 2)] }, token);
+  let pr = r.body.state.products.find(p => p.id === pid);
+  assert.deepEqual([pr.stock, pr.dev], [3, 2]);                          // 3 en tienda, 2 de ellos en devolución
+  r = await call(ops, 'POST', { ops: [op('dev.adjust', 5), op('stock.adjust', -3)] }, token);
+  pr = r.body.state.products.find(p => p.id === pid);
+  assert.deepEqual([pr.stock, pr.dev], [3, 3]);                          // dev no supera el stock; el stock no baja de dev
+  r = await call(ops, 'POST', { ops: [op('dev.adjust', -1), { id: randomUUID(), type: 'sale.create', sale: { id: randomUUID(), fecha: '2026-12-05', product_id: pid, q: 3, p: 149990, tipo: 'Boleta', vend: 'Nicolas' } }] }, token);
+  pr = r.body.state.products.find(p => p.id === pid);
+  assert.deepEqual([pr.stock, pr.dev], [2, 2]);                          // la Boleta solo descuenta la unidad para venta
+
   const { db } = await import('../api/_lib.js'); await db().end();
 });
