@@ -53,16 +53,18 @@ export const version = () => ({
 
 /** Estado completo que la app necesita para pintar todo. */
 export async function loadState(c) {
-  const [p, s, m] = await Promise.all([
+  const [p, s, m, i] = await Promise.all([
     c.query('SELECT id, modelo, cat, cod_corto, cod_largo, ficha, precio, precio_internet, precio_cmr, stock, dev, min FROM products ORDER BY id'),
     c.query(`SELECT id, to_char(fecha,'YYYY-MM-DD') AS f, product_id, modelo, q, p, cup, sub, descu, tot, tipo, vend, late, ded, nota,
              created_at FROM sales WHERE voided_at IS NULL ORDER BY fecha DESC, created_at DESC`),
-    c.query('SELECT mes, monto FROM metas')
+    c.query('SELECT mes, monto FROM metas'),
+    c.query('SELECT k, v FROM info').catch(() => ({ rows: [] }))  // la tabla llega con la migración 008
   ]);
   return {
     products: p.rows,
     sales: s.rows,
     metas: Object.fromEntries(m.rows.map(r => [r.mes, r.monto])),
+    info: Object.fromEntries(i.rows.map(r => [r.k, r.v])),
     serverTime: new Date().toISOString(),
     version: version()
   };
