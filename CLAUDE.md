@@ -23,7 +23,7 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) 
 - Acceso por PIN de tienda ahora; correo en el Sprint 1.
 - Cada producto guarda código corto (internet) y código largo (caja); se busca por ambos.
 - Sin internet: cola de operaciones idempotentes (UUID) en el celular; stock por deltas.
-- Presupuesto $0; sin datos personales; sin pagos; sin migrar ventas del artefacto. Se precarga el catálogo de 25 productos con fichas, códigos y precios.
+- Presupuesto $0; sin datos personales; sin pagos; sin migrar ventas del artefacto. Se precarga el catálogo (36 productos desde la migración 007: modelos vendidos por Falabella o por la tienda oficial Hisense en falabella.com) con fichas, códigos y precios. Precios internet/CMR de falabella.com: oferta principal en `precio_internet`/`precio_cmr`, oferta de la tienda Hisense en `ficha.h` (sku, pid, pi, pc); los enlaces usan el product id (`pid`), que en vendedores externos es distinto del SKU.
 - Plazo: MVP desplegado el 5 dic 2026 en ≈ 2 h.
 - Reglas de negocio: solo Boleta descuenta stock (hasta 0); cupón 10 % por unidad con tope $50.000; meta mensual en semanas iguales con arrastre; meses nunca se suman; el stock es el total de la tienda e incluye las unidades en devolución (para venta = stock − devolución; devolución ≤ stock); Boleta solo descuenta unidades para venta; código largo = EAN-13 válido (se rechaza si el dígito verificador no cuadra); productos sin stock se pueden vender.
 - Control de versiones: GitHub Flow (`main` protegida, ramas `cambio/*` con pull request); commits `feat:`/`fix:`/`chore:`; versiones semánticas (`v0.1.0` = MVP).
