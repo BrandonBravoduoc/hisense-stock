@@ -51,7 +51,7 @@ input[type=search]{flex:1 1 200px;border-radius:999px}
 .list{display:grid;gap:12px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:16px 18px;background:var(--sf);border-radius:20px;box-shadow:var(--sh);align-items:center}
 .it .m{font-size:clamp(22px,3.2vw,28px)}.bc{grid-column:1/-1;box-sizing:border-box;margin:12px 0 4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 8px;text-align:center}.bc svg{width:234px;max-width:100%;height:auto;display:block;margin:0 auto}.bc figcaption{font-size:12px;color:var(--sub);margin-top:6px}.cerr{color:#c0392b;font-size:13px;margin:6px 0 0;flex-basis:100%}
-.webk{justify-content:center;gap:6px}.webb{display:inline-block;background:var(--cmrl);color:var(--cmr);font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;text-align:center}.tag.st.web{background:var(--cmrl);color:var(--cmr)}.sweb .sgh{border-top:2px dashed var(--line);padding-top:14px}
+.webk{justify-content:center;gap:6px}.webb{display:inline-block;background:var(--cmrl);color:var(--cmr);font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;text-align:center}.tag.st.web{background:var(--cmrl);color:var(--cmr)}.cnote{margin:0 0 10px}
 .pr3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px}.pr3 span{display:inline-flex;flex-direction:column;line-height:1.15;background:var(--bg);border-radius:10px;padding:4px 8px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.pr3 span i{font-style:normal;font-size:11px;font-weight:600;color:var(--sub)}.pr3 .cmr{color:var(--cmr);background:var(--cmrl)}.pr3 .cmr i{color:var(--cmr)}.pr3 a{font-size:14px;font-weight:700;color:var(--ok);text-decoration:none;padding:6px 2px}.pr3 a:hover{text-decoration:underline}.hof{display:block;margin:-4px 0 8px;font-size:13.5px;font-weight:700;color:var(--ok);text-decoration:none}
 .it .addl{border:1.5px dashed #e8a33d;background:#fff6e5;color:#8a5a00;border-radius:999px;font:inherit;font-size:13px;font-weight:600;padding:2px 10px;cursor:pointer}
 .it .cds{display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0 6px}.it .c{font-size:14px;color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;user-select:all}.it .c i{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;margin-right:2px;user-select:none}
@@ -205,6 +205,8 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 .p-late{background:var(--redl);color:var(--redt)}.late{margin-top:12px}
 [hidden]{display:none!important}
 .tech.aud{background:#c98a12}
+.tech.proy{background:#2f6fb3}
+.segc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 10px}.seg{min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:16px;color:var(--sub);cursor:pointer}.seg[aria-pressed=true]{background:var(--card,#fff);color:var(--ink,inherit);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .log .lday td{background:var(--tl);padding:9px 8px}.log .lday b{color:var(--td)}.log .lday span{float:right;font-size:13px;color:var(--sub)}.log .nw{white-space:nowrap}
 #lated input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;line-height:46px;padding:0 14px;font-size:16px;text-align:left;background:var(--bg)}
 #lated input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -299,6 +301,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 </section>
 
 <section id="v-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
+<div class="segc" role="group" aria-label="Dónde se vende"><button type="button" class="seg" data-c="tienda" aria-pressed="true">Tienda</button><button type="button" class="seg" data-c="internet" aria-pressed="false">Internet</button></div>
 <div class="bar" role="group" aria-label="Filtrar">
 <button class="chip" data-f="all" aria-pressed="true">Todos</button>
 <button class="chip" data-f="lo" aria-pressed="false">A reponer</button>
@@ -307,6 +310,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 <button class="chip" data-f="QLED" aria-pressed="false">QLED</button>
 <button class="chip" data-f="LED" aria-pressed="false">LED</button>
 <button class="chip" data-f="audio" aria-pressed="false">Barras de sonido</button>
+<button class="chip" data-f="proy" aria-pressed="false">Proyectores</button>
 <button class="chip" data-f="dev" aria-pressed="false">En devolución</button>
 </div>
 <div class="bar">
@@ -349,7 +353,7 @@ const KC='sh-cache',KQ='sh-queue',KT='sh-token';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 let server=ls.get(KC,null),queue=ls.get(KQ,[]),token=ls.get(KT,''),online=navigator.onLine,flushing=false,lastErr='',lastSync=null;
-function fromServer(st){return{items:st.products.map(p=>{const it={...(p.ficha||{}),id:p.id,modelo:p.modelo,codigo:p.cod_corto||'',ean:p.cod_largo||'',precio:p.precio,pi:p.precio_internet||0,pc:p.precio_cmr||0,stock:p.stock,min:p.min};if(p.cat==='audio')it.cat='audio';if(p.dev)it.dev=p.dev;return it}),
+function fromServer(st){return{items:st.products.map(p=>{const it={...(p.ficha||{}),id:p.id,modelo:p.modelo,codigo:p.cod_corto||'',ean:p.cod_largo||'',precio:p.precio,pi:p.precio_internet||0,pc:p.precio_cmr||0,stock:p.stock,min:p.min};if(p.cat==='audio'||p.cat==='proy')it.cat=p.cat;if(p.dev)it.dev=p.dev;return it}),
  sales:st.sales.map(s=>({id:s.id,f:s.f,iid:s.product_id,m:s.modelo,q:s.q,p:s.p,sub:s.sub,cup:s.cup,desc:s.descu,tot:s.tot,tipo:s.tipo,vend:s.vend,late:s.late,ded:s.ded,n:s.nota||''})),metas:{...st.metas},info:{...(st.info||{})},log:[],updated:st.serverTime}}
 function applyLocal(st,op){const x=op.product_id?st.items.find(i=>i.id===op.product_id):null;
  switch(op.type){
@@ -364,7 +368,7 @@ function applyLocal(st,op){const x=op.product_id?st.items.find(i=>i.id===op.prod
 let saved;
 function rebuild(){saved=server?fromServer(server):{items:[],sales:[],metas:{},log:[],updated:''};queue.forEach(op=>applyLocal(saved,op))}
 rebuild();
-let wkOpen=new Set(),first=true,S=clone(saved),mode='api',f='all',open=new Set(),editId=null,delArm=false,busy=false,undoArm=null;
+let canal='tienda',wkOpen=new Set(),first=true,S=clone(saved),mode='api',f='all',open=new Set(),editId=null,delArm=false,busy=false,undoArm=null;
 document.getElementById('app').innerHTML=SHELL;
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -376,7 +380,8 @@ function precios(it){const p=(v,l,c='')=>`<span class="${c}"><i>${l}</i>${v?mone
 const disp=it=>Math.max(0,(it.stock||0)-(it.dev||0));
 const est=it=>it.web?'web':disp(it)<=0?'no':disp(it)<=it.min?'lo':'ok';
 const isA=it=>it&&it.cat==='audio';
-const tc=t=>/Barra/.test(t)?'aud':/RGB/.test(t)?'rgb':/Mini LED/.test(t)?'mini':/QLED/.test(t)?'qled':'led';
+const isP=it=>it&&it.cat==='proy';
+const tc=t=>/Láser/.test(t)?'proy':/Barra/.test(t)?'aud':/RGB/.test(t)?'rgb':/Mini LED/.test(t)?'mini':/QLED/.test(t)?'qled':'led';
 const ESTX={no:'Sin stock',lo:'Reponer',ok:'OK',web:'Solo internet'};
 const byId=(st,id)=>st.items.find(x=>x.id===id);
 const pad=n=>String(n).padStart(2,'0');
@@ -390,10 +395,11 @@ let tab='ventas',sel=today().slice(0,7);
 try{const h=location.hash.slice(1);if(h==='stock'||h==='ventas')tab=h;else{const t=localStorage.getItem('sh-tab');if(t==='stock'||t==='ventas')tab=t}}catch(e){}
 const diff=()=>{let n=0;const ids=new Set([...S.items,...saved.items].map(x=>x.id));ids.forEach(id=>{if(JSON.stringify(byId(S,id))!==JSON.stringify(byId(saved,id)))n++});
  const ks=new Set([...Object.keys(S.metas),...Object.keys(saved.metas)]);ks.forEach(k=>{if((S.metas[k]||0)!==(saved.metas[k]||0))n++});return n};
-const match=it=>{if(f==='lo')return est(it)==='lo';if(f==='no')return est(it)==='no';if(f==='Mini LED')return /Mini LED/.test(it.tec);if(f==='QLED')return /QLED/.test(it.tec);if(f==='LED')return it.tec==='LED';if(f==='audio')return isA(it);if(f==='dev')return (it.dev||0)>0;return true};
+const match=it=>{if(f==='lo')return est(it)==='lo';if(f==='no')return est(it)==='no';if(f==='Mini LED')return /Mini LED/.test(it.tec);if(f==='QLED')return /QLED/.test(it.tec);if(f==='LED')return it.tec==='LED';if(f==='audio')return isA(it);if(f==='proy')return isP(it);if(f==='dev')return (it.dev||0)>0;return true};
 const FIELDS=[['Código','codigo'],['Código largo','ean'],['Tecnología','tec'],['Iluminación','ilum'],['Zonas de atenuación','zonas'],['Resolución','res'],['Refresco nativo','hz'],['Sistema','so'],['HDMI','hdmi'],['Dolby Vision','dv'],['Dolby Atmos','atmos'],['Audio','audio'],['Subwoofer','subw'],['Devialet','devialet'],['Procesador','proc'],['Memoria RAM','ram'],['Almacenamiento','rom'],['Precio','precio'],['Verificación','nota']];
 const AFIELDS=[['Código','codigo'],['Código largo','ean'],['Tipo','tec'],['Canales','canales'],['Potencia','potencia'],['Subwoofer','sub'],['Audio','decod'],['Conexiones','conex'],['Bluetooth','bt'],['Medidas de la barra','medidas'],['Precio','precio'],['Verificación','nota']];
-const FOf=it=>isA(it)?AFIELDS:FIELDS;
+const PFIELDS=[['Código','codigo'],['Código largo','ean'],['Producto','nombre'],['Fuente de luz','tec'],['Brillo','brillo'],['Resolución','res'],['Tamaño de imagen','tam'],['HDR','hdr'],['Audio','audio'],['Zoom y ajuste','zoom'],['Refresco','hz'],['Batería','bat'],['Sistema','so'],['Conexiones','conex'],['Peso','peso'],['Precio','precio'],['Verificación','nota']];
+const FOf=it=>isA(it)?AFIELDS:isP(it)?PFIELDS.filter(([,k])=>k==='codigo'||k==='ean'||k==='precio'||it[k]):FIELDS;
 const salesOf=ym=>S.sales.filter(v=>v.f.slice(0,7)===ym);
 const sumT=a=>a.reduce((x,v)=>x+v.tot,0),sumQ=a=>a.reduce((x,v)=>x+v.q,0);
 const TIPOS=[['Kiosco','Internet (página)'],['Boleta','Venta directa en caja'],['F12','Despacho, pasa por caja']];
@@ -404,7 +410,7 @@ function months(){const s=new Set([today().slice(0,7),...S.sales.map(v=>v.f.slic
 
 function card(it){const e=est(it),b=byId(saved,it.id),ch=!b||b.stock!==it.stock,dv=it.dev||0;
  return `<div class="it" data-id="${esc(it.id)}"><div><span class="big m">${esc(it.modelo)}</span><div class="cds"><span class="c"><i>Corto</i> ${esc(it.codigo||'—')}</span>${it.ean?`<span class="c"><i>Largo</i> ${esc(it.ean)}</span>`:`<button type="button" class="addl" data-a="ficha">Añadir código largo</button>`}</div>${precios(it)}
- <div class="tags">${it.web?'':`<span class="tag st ${e}">${ESTX[e]}</span>`}<span class="tag tech ${tc(it.tec)}">${esc(it.tec)}</span>${isA(it)?`<span class="tag">${esc(it.canales)}</span><span class="tag">${esc(String(it.potencia||'').split(' (')[0])}</span>`:`${it.hz?`<span class="tag">${esc(it.hz)}</span>`:''}${it.so?`<span class="tag">${esc(it.so)}</span>`:''}`}${dv?`<span class="tag dvt">${dv} en devolución</span>`:''}${ch&&b?`<span class="tag chg">antes ${b.stock}</span>`:''}</div></div>
+ <div class="tags">${it.web?'':`<span class="tag st ${e}">${ESTX[e]}</span>`}<span class="tag tech ${tc(it.tec)}">${esc(isP(it)?'Proyector láser':it.tec)}</span>${isP(it)?`<span class="tag">${esc(it.brillo||'')}</span><span class="tag">${esc(it.tam||'')}</span>`:isA(it)?`<span class="tag">${esc(it.canales)}</span><span class="tag">${esc(String(it.potencia||'').split(' (')[0])}</span>`:`${it.hz?`<span class="tag">${esc(it.hz)}</span>`:''}${it.so?`<span class="tag">${esc(it.so)}</span>`:''}`}${dv?`<span class="tag dvt">${dv} en devolución</span>`:''}${ch&&b?`<span class="tag chg">antes ${b.stock}</span>`:''}</div></div>
  ${it.web?`<div class="stk webk"><span class="webb">Disponible por internet</span><span class="stl">Sin stock en tienda</span></div>`:`<div class="stk"><span class="stl">Stock total</span><div class="step"><button data-a="dec" aria-label="Restar una unidad de ${esc(it.modelo)}">−</button><input type="number" min="0" inputmode="numeric" data-a="stk" value="${it.stock}" aria-label="Stock total de ${esc(it.modelo)}"><button data-a="inc" aria-label="Sumar una unidad a ${esc(it.modelo)}">+</button></div><span class="stl">${disp(it)} para venta</span></div>`}
  <div class="row2">${it.web?'':`<span class="dvl">En devolución</span><span class="step sm"><button data-a="ddec" aria-label="Restar una unidad en devolución de ${esc(it.modelo)}">−</button><input type="number" min="0" inputmode="numeric" data-a="dstk" value="${dv}" aria-label="Unidades en devolución de ${esc(it.modelo)}"><button data-a="dinc" aria-label="Sumar una unidad en devolución a ${esc(it.modelo)}">+</button></span>`}<span class="sp"></span><button class="lnk" data-a="ficha" aria-expanded="${open.has(it.id)}">${open.has(it.id)?'Ocultar ficha':'Ver ficha'}</button></div>
  ${open.has(it.id)?`<div class="codes"><label>Código corto (internet)<input data-cc="c" value="${esc(it.codigo)}" inputmode="numeric"></label><label>Código largo (caja)<input data-cc="l" value="${esc(it.ean||'')}" inputmode="numeric"></label><button class="btn xs" data-a="codes">Guardar códigos</button><p class="cerr" role="alert" hidden></p></div>${R.ean13Svg(it.ean)?`<figure class="bc">${R.ean13Svg(it.ean)}<figcaption>Para pistolear: sube el brillo del celular y apunta al código.</figcaption></figure>`:''}`:''}${open.has(it.id)?`<table class="ch"><tbody>${FOf(it).map(([l,k])=>`<tr><td>${l}</td><td>${k==='precio'?(it.precio?money(it.precio):'—'):esc(it[k]||'—')}</td></tr>`).join('')}</tbody></table>`:''}</div>`}
@@ -419,10 +425,10 @@ function tvVentas(){const W=weeksOf(sel),n=W.length,sp=320/n,bw=Math.min(52,sp-1
 
 function renderStock(){
  const t=$('q').value.trim().toLowerCase();
- const xs=S.items.filter(it=>match(it)&&(!t||(it.modelo+' '+it.codigo+' '+(it.ean||'')+' '+it.tec).toLowerCase().includes(t)));
- {const inch=it=>isA(it)?9999:(parseInt(it.modelo,10)||999),srt=[...xs].sort((x,y)=>(!!x.web-!!y.web)||inch(x)-inch(y)||x.modelo.localeCompare(y.modelo)),grp=[];
- srt.forEach(it=>{const k=it.web?'Disponibles solo por internet':isA(it)?'Barras de sonido':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
- $('list').innerHTML=grp.length?grp.map(g=>`<section class="sgrp${g.l[0].web?' sweb':''}"><h3 class="sgh"><span>${esc(g.k)}</span><span class="sub">${g.l[0].web?g.l.length+' modelos · se venden por falabella.com':g.l.reduce((s,x)=>s+disp(x),0)+' disponibles'}${g.l.reduce((s,x)=>s+(x.dev||0),0)?' · '+g.l.reduce((s,x)=>s+(x.dev||0),0)+' en devolución':''}</span></h3>${g.l.map(card).join('')}</section>`).join(''):'<div class="empty">Ningún modelo coincide.</div>';}
+ const xs=S.items.filter(it=>(canal==='internet'?!!it.web:!it.web)&&match(it)&&(!t||(it.modelo+' '+it.codigo+' '+(it.ean||'')+' '+it.tec).toLowerCase().includes(t)));
+ {const inch=it=>isA(it)?9999:isP(it)?9998:(parseInt(it.modelo,10)||999),srt=[...xs].sort((x,y)=>inch(x)-inch(y)||x.modelo.localeCompare(y.modelo)),grp=[];
+ srt.forEach(it=>{const k=isA(it)?'Barras de sonido':isP(it)?'Proyectores láser':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
+ $('list').innerHTML=(canal==='internet'?'<p class="sub cnote">Modelos que se venden solo por falabella.com (Falabella o tienda Hisense). No tienen stock físico en la tienda.</p>':'')+(grp.length?grp.map(g=>`<section class="sgrp${g.l[0].web?' sweb':''}"><h3 class="sgh"><span>${esc(g.k)}</span><span class="sub">${g.l[0].web?g.l.length+(g.l.length===1?' modelo':' modelos')+' · solo falabella.com':g.l.reduce((s,x)=>s+disp(x),0)+' disponibles'}${g.l.reduce((s,x)=>s+(x.dev||0),0)?' · '+g.l.reduce((s,x)=>s+(x.dev||0),0)+' en devolución':''}</span></h3>${g.l.map(card).join('')}</section>`).join(''):'<div class="empty">Ningún modelo coincide.</div>');}
  const u=S.items.reduce((a,x)=>a+disp(x),0),lo=S.items.filter(x=>est(x)==='lo').length,no=S.items.filter(x=>est(x)==='no').length;
  const dvT=S.items.reduce((a,x)=>a+(x.dev||0),0);
  $('sum').innerHTML=`<div><b>${u}</b><span>disponibles para venta</span></div><div class="${dvT?'dva':''}"><b>${dvT}</b><span>en devolución</span></div><div class="${lo?'al':''}"><b>${lo}</b><span>a reponer</span></div><div class="${no?'al':''}"><b>${no}</b><span>sin stock</span></div>`;
@@ -463,9 +469,9 @@ function renderVentas(){
  {const sp=S.items.filter(x=>!x.precio).length;const fa=(S.info||{}).precios_falabella_al;$('prsum').textContent=`${S.items.length} modelos · ${sp?sp+' sin precio':'todos con precio'}${fa?' · Falabella al '+fa.slice(8,10)+'/'+fa.slice(5,7)+' '+fa.slice(11,16):''} · toca para ${'ver y editar'}`}
  if(!$('prices').contains(document.activeElement))$('prices').innerHTML=`<table class="tb"><thead><tr><th>Modelo</th><th class="hm">Tecnología</th><th class="n">Tienda</th><th class="n">Internet</th><th class="n">CMR</th></tr></thead><tbody>${S.items.map(it=>{const b=byId(saved,it.id),inp=(f,l)=>`<input type="number" min="0" inputmode="numeric" data-pr="${esc(it.id)}" data-f="${f}" class="${!b||(b[f]||0)!==(it[f]||0)?'chd':''}" value="${it[f]||''}" placeholder="—" aria-label="Precio ${l} de ${esc(it.modelo)}">`;return `<tr><td><b>${esc(it.modelo)}</b>${it.precio?'':'<span class="np">sin precio</span>'}</td><td class="hm">${esc(it.tec)}</td><td class="n">${inp('precio','tienda')}</td><td class="n">${inp('pi','internet')}</td><td class="n">${inp('pc','CMR')}</td></tr>`}).join('')}</tbody></table>`;
  const cv=fs.elements.iid.value;
- {const inch=it=>isA(it)?9999:(parseInt(it.modelo,10)||999),opt=it=>`<option value="${esc(it.id)}" ${it.id===cv?'selected':''}>${esc(it.modelo)} · ${it.web?'solo internet':disp(it)>0?disp(it)+' en stock':'sin stock en tienda'}${it.precio?' · '+money(it.precio):''}</option>`;
+ {const inch=it=>isA(it)?9999:isP(it)?9998:(parseInt(it.modelo,10)||999),opt=it=>`<option value="${esc(it.id)}" ${it.id===cv?'selected':''}>${esc(it.modelo)} · ${it.web?'solo internet':disp(it)>0?disp(it)+' en stock':'sin stock en tienda'}${it.precio?' · '+money(it.precio):''}</option>`;
  const srt=[...S.items].sort((x,y)=>inch(x)-inch(y)||x.modelo.localeCompare(y.modelo)),grp=[];
- srt.forEach(it=>{const k=isA(it)?'Barras de sonido':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
+ srt.forEach(it=>{const k=isA(it)?'Barras de sonido':isP(it)?'Proyectores láser':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
  fs.elements.iid.innerHTML='<option value="">Elige un modelo</option>'+grp.map(g=>`<optgroup label="${esc(g.k)}">${g.l.map(opt).join('')}</optgroup>`).join('');}
  calcT();
 }
@@ -489,6 +495,8 @@ $('list').addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='stk')setStock(id,e.target.value);else if(a==='dstk')setDev(id,e.target.value);else if(a==='min'){byId(S,id).min=Math.max(0,Math.floor(Number(e.target.value)||0));render()}});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{f=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render()}));
 $('q').addEventListener('input',render);
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{canal=b.dataset.c;try{localStorage.setItem('sh-canal',canal)}catch(e){}document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+try{const c0=localStorage.getItem('sh-canal');if(c0==='internet'){canal=c0;document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c0))}}catch(e){}
 $('prices').addEventListener('change',e=>{const id=e.target.dataset.pr;if(!id)return;byId(S,id)[e.target.dataset.f||'precio']=Math.max(0,Math.round(Number(e.target.value)||0));e.target.blur();render()});
 $('wsl').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.wk;if(!k)return;e.target.open?wkOpen.add(k):wkOpen.delete(k)},true);
 $('mes').addEventListener('change',e=>{sel=e.target.value;first=true;render()});
