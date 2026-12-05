@@ -585,8 +585,9 @@ $('logout').addEventListener('click',()=>{token='';ls.set(KT,'');showLogin()});
 addEventListener('online',()=>{online=true;flush()});addEventListener('offline',()=>{online=false;renderSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
 setInterval(()=>{const a=document.activeElement;if(document.hidden||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;flush()},30000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-if(!token)showLogin();else flush();
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
+addEventListener('pageshow',e=>{if(e.persisted){if(token)$('login').classList.remove('on');flush()}});
+if(!token)showLogin();else{$('login').classList.remove('on');flush()}
 }
 </script>
 </body>
