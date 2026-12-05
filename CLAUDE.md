@@ -6,8 +6,8 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) 
 
 - Fases 1 a 6 de diseño: listas (versión corta por plazo).
 - Sprint 0 (MVP): desplegado en https://hisense-stock.vercel.app (Neon + Vercel + GitHub Actions).
-- Códigos largos (EAN-13 694…) cargados para todos los TV salvo 50U6QV; la ficha muestra el código de barras para pistolear.
-- Pendiente Sprint 1: código largo del 50U6QV; códigos corto y largo de las barras de sonido; acceso con correo; CSV; agregar productos; evaluar ORM (Drizzle).
+- Códigos largos (EAN-13 694…) cargados para los 21 TV (50Q6QV con el código interno 208… de la tienda); la ficha muestra el código de barras para pistolear.
+- Pendiente Sprint 1: códigos corto y largo de las barras de sonido; acceso con correo; CSV; agregar productos; evaluar ORM (Drizzle).
 
 ## Stack
 
