@@ -53,7 +53,11 @@ async function apply(c, op) {
     }
     case 'price.set': {
       await product(c, op.product_id);
-      await c.query('UPDATE products SET precio = $2, updated_at = now() WHERE id = $1', [String(op.product_id), int(op.precio, 0, 1e8)]);
+      // Precio tienda (precio), internet y CMR: solo se cambian los que vienen en la operación; 0 en internet/CMR = sin precio.
+      const set = [], val = [String(op.product_id)];
+      if (op.precio !== undefined) { val.push(int(op.precio, 0, 1e8)); set.push(`precio = $${val.length}`); }
+      for (const k of ['precio_internet', 'precio_cmr']) if (op[k] !== undefined) { val.push(int(op[k], 0, 1e8) || null); set.push(`${k} = $${val.length}`); }
+      if (set.length) await c.query(`UPDATE products SET ${set.join(', ')}, updated_at = now() WHERE id = $1`, val);
       return;
     }
     case 'meta.set': {
