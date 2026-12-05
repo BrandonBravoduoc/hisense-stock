@@ -23,7 +23,7 @@ async function apply(c, op) {
       if (!VEND.includes(s.vend)) throw new Error('Vendedor inválido');
       const pr = await product(c, s.product_id);
       const k = saleCalc({ q: int(s.q, 1, 999), p: int(s.p, 1, 1e8), cup: !!s.cup });
-      const ded = dedFor(s.tipo, k.q, pr.stock);
+      const ded = dedFor(s.tipo, k.q, pr.stock - pr.dev); // solo descuenta unidades para venta, no las en devolución
       await c.query(`INSERT INTO sales (id, fecha, product_id, modelo, q, p, cup, sub, descu, tot, tipo, vend, late, ded, nota)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT (id) DO NOTHING`,
         [s.id, s.fecha, pr.id, pr.modelo, k.q, k.p, !!s.cup, k.sub, k.descu, k.tot, s.tipo, s.vend, !!s.late, ded, txt(s.nota)]);
@@ -45,7 +45,8 @@ async function apply(c, op) {
     case 'dev.adjust': {
       const col = op.type === 'stock.adjust' ? 'stock' : 'dev', d = int(op.delta, -9999, 9999);
       const pr = await product(c, op.product_id);
-      const nv = Math.max(0, pr[col] + d);
+      // Las devoluciones son parte del stock total: dev nunca supera stock y stock nunca baja de dev.
+      const nv = col === 'dev' ? Math.min(pr.stock, Math.max(0, pr.dev + d)) : Math.max(pr.dev, pr.stock + d);
       await c.query(`UPDATE products SET ${col} = $2, updated_at = now() WHERE id = $1`, [pr.id, nv]);
       await c.query(`INSERT INTO movements (product_id, ${col === 'stock' ? 'd_stock' : 'd_dev'}, nota) VALUES ($1, $2, $3)`, [pr.id, nv - pr[col], txt(op.nota) || 'Ajuste']);
       return;
