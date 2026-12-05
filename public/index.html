@@ -51,7 +51,7 @@ input[type=search]{flex:1 1 200px;border-radius:999px}
 .list{display:grid;gap:12px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:16px 18px;background:var(--sf);border-radius:20px;box-shadow:var(--sh);align-items:center}
 .it .m{font-size:clamp(22px,3.2vw,28px)}.bc{grid-column:1/-1;box-sizing:border-box;margin:12px 0 4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 8px;text-align:center}.bc svg{width:234px;max-width:100%;height:auto;display:block;margin:0 auto}.bc figcaption{font-size:12px;color:var(--sub);margin-top:6px}.cerr{color:#c0392b;font-size:13px;margin:6px 0 0;flex-basis:100%}
-.webk{justify-content:center;gap:6px}.webb{display:inline-block;background:var(--cmrl);color:var(--cmr);font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;text-align:center}.tag.st.web{background:var(--cmrl);color:var(--cmr)}.sweb .sgh{border-top:2px dashed var(--line);padding-top:14px}
+.webk{justify-content:center;gap:6px}.webb{display:inline-block;background:var(--cmrl);color:var(--cmr);font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;text-align:center}.tag.st.web{background:var(--cmrl);color:var(--cmr)}.cnote{margin:0 0 10px}
 .pr3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px}.pr3 span{display:inline-flex;flex-direction:column;line-height:1.15;background:var(--bg);border-radius:10px;padding:4px 8px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}.pr3 span i{font-style:normal;font-size:11px;font-weight:600;color:var(--sub)}.pr3 .cmr{color:var(--cmr);background:var(--cmrl)}.pr3 .cmr i{color:var(--cmr)}.pr3 a{font-size:14px;font-weight:700;color:var(--ok);text-decoration:none;padding:6px 2px}.pr3 a:hover{text-decoration:underline}.hof{display:block;margin:-4px 0 8px;font-size:13.5px;font-weight:700;color:var(--ok);text-decoration:none}
 .it .addl{border:1.5px dashed #e8a33d;background:#fff6e5;color:#8a5a00;border-radius:999px;font:inherit;font-size:13px;font-weight:600;padding:2px 10px;cursor:pointer}
 .it .cds{display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0 6px}.it .c{font-size:14px;color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;user-select:all}.it .c i{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.02em;margin-right:2px;user-select:none}
@@ -206,6 +206,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 [hidden]{display:none!important}
 .tech.aud{background:#c98a12}
 .tech.proy{background:#2f6fb3}
+.segc{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 10px}.seg{min-height:44px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:16px;color:var(--sub);cursor:pointer}.seg[aria-pressed=true]{background:var(--card,#fff);color:var(--ink,inherit);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .log .lday td{background:var(--tl);padding:9px 8px}.log .lday b{color:var(--td)}.log .lday span{float:right;font-size:13px;color:var(--sub)}.log .nw{white-space:nowrap}
 #lated input[type=date]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;line-height:46px;padding:0 14px;font-size:16px;text-align:left;background:var(--bg)}
 #lated input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -300,6 +301,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 </section>
 
 <section id="v-stock" role="tabpanel" aria-labelledby="t-stock" hidden>
+<div class="segc" role="group" aria-label="Dónde se vende"><button type="button" class="seg" data-c="tienda" aria-pressed="true">Tienda</button><button type="button" class="seg" data-c="internet" aria-pressed="false">Internet</button></div>
 <div class="bar" role="group" aria-label="Filtrar">
 <button class="chip" data-f="all" aria-pressed="true">Todos</button>
 <button class="chip" data-f="lo" aria-pressed="false">A reponer</button>
@@ -366,7 +368,7 @@ function applyLocal(st,op){const x=op.product_id?st.items.find(i=>i.id===op.prod
 let saved;
 function rebuild(){saved=server?fromServer(server):{items:[],sales:[],metas:{},log:[],updated:''};queue.forEach(op=>applyLocal(saved,op))}
 rebuild();
-let wkOpen=new Set(),first=true,S=clone(saved),mode='api',f='all',open=new Set(),editId=null,delArm=false,busy=false,undoArm=null;
+let canal='tienda',wkOpen=new Set(),first=true,S=clone(saved),mode='api',f='all',open=new Set(),editId=null,delArm=false,busy=false,undoArm=null;
 document.getElementById('app').innerHTML=SHELL;
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -423,10 +425,10 @@ function tvVentas(){const W=weeksOf(sel),n=W.length,sp=320/n,bw=Math.min(52,sp-1
 
 function renderStock(){
  const t=$('q').value.trim().toLowerCase();
- const xs=S.items.filter(it=>match(it)&&(!t||(it.modelo+' '+it.codigo+' '+(it.ean||'')+' '+it.tec).toLowerCase().includes(t)));
- {const inch=it=>isA(it)?9999:isP(it)?9998:(parseInt(it.modelo,10)||999),srt=[...xs].sort((x,y)=>(!!x.web-!!y.web)||inch(x)-inch(y)||x.modelo.localeCompare(y.modelo)),grp=[];
- srt.forEach(it=>{const k=it.web?'Disponibles solo por internet':isA(it)?'Barras de sonido':isP(it)?'Proyectores láser':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
- $('list').innerHTML=grp.length?grp.map(g=>`<section class="sgrp${g.l[0].web?' sweb':''}"><h3 class="sgh"><span>${esc(g.k)}</span><span class="sub">${g.l[0].web?g.l.length+' modelos · se venden por falabella.com':g.l.reduce((s,x)=>s+disp(x),0)+' disponibles'}${g.l.reduce((s,x)=>s+(x.dev||0),0)?' · '+g.l.reduce((s,x)=>s+(x.dev||0),0)+' en devolución':''}</span></h3>${g.l.map(card).join('')}</section>`).join(''):'<div class="empty">Ningún modelo coincide.</div>';}
+ const xs=S.items.filter(it=>(canal==='internet'?!!it.web:!it.web)&&match(it)&&(!t||(it.modelo+' '+it.codigo+' '+(it.ean||'')+' '+it.tec).toLowerCase().includes(t)));
+ {const inch=it=>isA(it)?9999:isP(it)?9998:(parseInt(it.modelo,10)||999),srt=[...xs].sort((x,y)=>inch(x)-inch(y)||x.modelo.localeCompare(y.modelo)),grp=[];
+ srt.forEach(it=>{const k=isA(it)?'Barras de sonido':isP(it)?'Proyectores láser':inch(it)<999?inch(it)+' pulgadas':'Otros';let g=grp.find(z=>z.k===k);if(!g){g={k,l:[]};grp.push(g)}g.l.push(it)});
+ $('list').innerHTML=(canal==='internet'?'<p class="sub cnote">Modelos que se venden solo por falabella.com (Falabella o tienda Hisense). No tienen stock físico en la tienda.</p>':'')+(grp.length?grp.map(g=>`<section class="sgrp${g.l[0].web?' sweb':''}"><h3 class="sgh"><span>${esc(g.k)}</span><span class="sub">${g.l[0].web?g.l.length+(g.l.length===1?' modelo':' modelos')+' · solo falabella.com':g.l.reduce((s,x)=>s+disp(x),0)+' disponibles'}${g.l.reduce((s,x)=>s+(x.dev||0),0)?' · '+g.l.reduce((s,x)=>s+(x.dev||0),0)+' en devolución':''}</span></h3>${g.l.map(card).join('')}</section>`).join(''):'<div class="empty">Ningún modelo coincide.</div>');}
  const u=S.items.reduce((a,x)=>a+disp(x),0),lo=S.items.filter(x=>est(x)==='lo').length,no=S.items.filter(x=>est(x)==='no').length;
  const dvT=S.items.reduce((a,x)=>a+(x.dev||0),0);
  $('sum').innerHTML=`<div><b>${u}</b><span>disponibles para venta</span></div><div class="${dvT?'dva':''}"><b>${dvT}</b><span>en devolución</span></div><div class="${lo?'al':''}"><b>${lo}</b><span>a reponer</span></div><div class="${no?'al':''}"><b>${no}</b><span>sin stock</span></div>`;
@@ -493,6 +495,8 @@ $('list').addEventListener('change',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='stk')setStock(id,e.target.value);else if(a==='dstk')setDev(id,e.target.value);else if(a==='min'){byId(S,id).min=Math.max(0,Math.floor(Number(e.target.value)||0));render()}});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{f=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render()}));
 $('q').addEventListener('input',render);
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{canal=b.dataset.c;try{localStorage.setItem('sh-canal',canal)}catch(e){}document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+try{const c0=localStorage.getItem('sh-canal');if(c0==='internet'){canal=c0;document.querySelectorAll('.seg').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c0))}}catch(e){}
 $('prices').addEventListener('change',e=>{const id=e.target.dataset.pr;if(!id)return;byId(S,id)[e.target.dataset.f||'precio']=Math.max(0,Math.round(Number(e.target.value)||0));e.target.blur();render()});
 $('wsl').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.wk;if(!k)return;e.target.open?wkOpen.add(k):wkOpen.delete(k)},true);
 $('mes').addEventListener('change',e=>{sel=e.target.value;first=true;render()});
