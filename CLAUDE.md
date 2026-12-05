@@ -1,0 +1,47 @@
+# App de stock y ventas Hisense (piloto)
+
+Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) lleven stock, ventas y meta mensual de televisores y barras de sonido Hisense, sin depender de Claude. Base visual y funcional: el artefacto "Stock y ventas Hisense".
+
+## Estado
+
+- Fases 1 a 6 de diseño: listas (versión corta por plazo).
+- Sprint 0 (MVP): código listo y probado localmente (8 pruebas OK, flujo offline OK). Falta: subir a GitHub, conectar Neon y Vercel, desplegar `v0.1.0`.
+- Pendiente Sprint 1: códigos largos desde el 50Q4SV y códigos de las barras de sonido; acceso con correo; CSV; agregar productos.
+
+## Stack
+
+- Frontend: HTML + JS del artefacto, como PWA (manifest + service worker).
+- Backend: funciones serverless de Vercel (`/api/login`, `/api/state`, `/api/ops`), driver `pg`.
+- Base de datos: Neon PostgreSQL (driver `pg` por TCP con la connection string pooled; permite probar con PostgreSQL local y en CI).
+- Acceso: PIN de tienda → token HMAC de 30 días.
+- Hosting: Vercel Hobby + Neon Free = $0.
+
+## Decisiones tomadas
+
+- 4 usuarios con los mismos permisos; sin administrador en el piloto.
+- Acceso por PIN de tienda ahora; correo en el Sprint 1.
+- Cada producto guarda código corto (internet) y código largo (caja); se busca por ambos.
+- Sin internet: cola de operaciones idempotentes (UUID) en el celular; stock por deltas.
+- Presupuesto $0; sin datos personales; sin pagos; sin migrar ventas del artefacto. Se precarga el catálogo de 25 productos con fichas, códigos y precios.
+- Plazo: MVP desplegado el 5 dic 2026 en ≈ 2 h.
+- Reglas de negocio: solo Boleta descuenta stock (hasta 0); cupón 10 % por unidad con tope $50.000; meta mensual en semanas iguales con arrastre; meses nunca se suman; stock disponible y en devolución separados; productos sin stock se pueden vender.
+- Control de versiones: GitHub Flow (`main` protegida, ramas `cambio/*` con pull request); commits `feat:`/`fix:`/`chore:`; versiones semánticas (`v0.1.0` = MVP).
+- CI/CD: GitHub Actions (`ci.yml` checks y pruebas; `db-migrate.yml` migraciones Neon) + integración Git de Vercel (vista previa por rama, producción al unir a `main`).
+- ADR-001 Neon + Vercel · ADR-002 cola idempotente offline · ADR-003 PIN con token firmado · ADR-004 GitHub Flow + Actions + Vercel Git.
+
+## Documentos
+
+- `docs/requisitos.md` — Fase 1
+- `docs/stack.md` — Fase 2
+- `docs/arquitectura.md` — Fase 3 (C4, modelo de datos, API, ADR)
+- `docs/seguridad.md` — Fase 4
+- `docs/infra.md` — Fase 5
+- `docs/roadmap.md` — Fase 6
+
+## Estructura
+
+- `public/index.html` app · `public/rules.js` reglas compartidas · `public/sw.js` offline
+- `api/_lib.js` conexión, token y estado · `api/ops.js` operaciones idempotentes
+- `db/migrations/*.sql` + `db/migrate.mjs`
+- `tests/rules.test.mjs`, `tests/api.test.mjs` (requiere `TEST_DATABASE_URL`)
+- `.github/workflows/ci.yml`, `.github/workflows/db-migrate.yml`

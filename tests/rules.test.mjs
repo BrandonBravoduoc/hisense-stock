@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { saleCalc, dedFor, weeksOf } from '../public/rules.js';
+
+test('cupón: 10 % por unidad', () => {
+  assert.deepEqual(saleCalc({ q: 2, p: 149990, cup: true }), { q: 2, p: 149990, du: 14999, sub: 299980, descu: 29998, tot: 269982 });
+});
+test('cupón: tope de $50.000 por unidad', () => {
+  const k = saleCalc({ q: 2, p: 579990, cup: true });
+  assert.equal(k.du, 50000); assert.equal(k.tot, 1159980 - 100000);
+});
+test('sin cupón no hay descuento', () => { assert.equal(saleCalc({ q: 3, p: 1000, cup: false }).tot, 3000); });
+test('solo Boleta descuenta stock y nunca bajo 0', () => {
+  assert.equal(dedFor('Boleta', 2, 5), 2);
+  assert.equal(dedFor('Boleta', 3, 1), 1);
+  assert.equal(dedFor('Boleta', 1, 0), 0);
+  assert.equal(dedFor('Kiosco', 2, 5), 0);
+  assert.equal(dedFor('F12', 2, 5), 0);
+});
+test('diciembre 2026 tiene 5 semanas de lunes a domingo', () => {
+  const w = weeksOf('2026-12', [], 8000000, '2026-12-04');
+  assert.deepEqual(w.map(x => [x.a, x.b]), [[1, 6], [7, 13], [14, 20], [21, 27], [28, 31]]);
+  assert.ok(w.every(x => x.g === 1600000));
+  assert.ok(w[0].now);
+});
+test('meta semanal: al cerrar la semana se reparte lo que faltó', () => {
+  const sales = [{ f: '2026-12-02', tot: 1000000, q: 1 }];
+  const w = weeksOf('2026-12', sales, 8000000, '2026-12-08');
+  assert.equal(w[0].g, 1600000);            // semana 1 cerrada
+  assert.equal(w[1].g, 7000000 / 4);         // faltan 7.000.000 en 4 semanas
+  assert.equal(w[4].g, 7000000 / 4);
+});
+test('meses distintos no se mezclan', () => {
+  const w = weeksOf('2026-12', [{ f: '2026-11-30', tot: 999, q: 1 }], 0, '2026-12-04');
+  assert.equal(w.reduce((s, x) => s + x.tot, 0), 0);
+});
