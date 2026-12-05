@@ -1,10 +1,10 @@
 -- Códigos largos (EAN-13 de Hisense, prefijo 694) leídos de la hoja de productos de la tienda, 5 dic 2026.
 -- Todos validados con su dígito verificador. Los códigos internos 208… de la hoja no se usan.
--- 50U6QV no aparece en la hoja con código propio: queda sin código largo.
+-- 50U6QV = 6942351422039 (confirmado por la tienda). 50Q6QV solo tiene el código interno 2080151539008: queda sin código largo.
 UPDATE products p SET cod_largo = v.ean, updated_at = now()
 FROM (VALUES
   ('80845333', '6942351427751'),  -- 50Q4SV
-  ('80151539', '6942351422039'),  -- 50Q6QV
+  ('80151536', '6942351422039'),  -- 50U6QV
   ('80725432', '6942351427850'),  -- 50U6ESV
   ('80151532', '6942351421797'),  -- 55Q6QV
   ('80151543', '6942351422619'),  -- 55Q7QG
