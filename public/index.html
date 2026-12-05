@@ -174,7 +174,6 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 .hist summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:56px}
 .hist summary::-webkit-details-marker{display:none}.hist summary b{display:block;font-size:17px}
 .hist[open] .chev{transform:rotate(180deg)}
-.hf{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.hf .chip{min-height:38px;padding:0 14px;font-size:14px}
 .hscroll{max-height:380px;overflow:auto;border-top:1px solid var(--line);background:var(--sf);border-radius:0 0 14px 14px;-webkit-overflow-scrolling:touch}
 .ht{min-width:980px}.ht thead th{position:sticky;top:0;background:var(--sf);z-index:1}
 .ht td,.ht th{padding:9px 10px}.ht .nw{white-space:nowrap}.ht .ds{min-width:180px;max-width:260px}
@@ -271,7 +270,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 <div class="tot"><div class="brk" id="brk"></div><span class="acts"><button class="btn" type="button" id="sclr">Limpiar</button><button class="btn pri" type="submit" id="sbtn">Registrar venta</button></span></div>
 <p class="fmsg" id="smsg" role="status"></p>
 </form>
-<details class="hist" id="hd"><summary><span><b>Historial de ventas</b><span class="sub" id="hsum"></span></span><span class="chev" aria-hidden="true"></span></summary><div class="hf" id="hf" role="group" aria-label="Filtrar historial"><button type="button" class="chip" data-h="hoy">Hoy</button><button type="button" class="chip" data-h="sem">Semana</button><button type="button" class="chip" data-h="mes">Mes</button><button type="button" class="chip" data-h="todo">Todas</button></div><div class="hscroll" id="det"></div></details>
+<details class="hist" id="hd"><summary><span><b>Historial de ventas</b><span class="sub" id="hsum"></span></span><span class="chev" aria-hidden="true"></span></summary><div class="hscroll" id="det"></div></details>
 </div>
 
 <div class="pnl" id="metap">
@@ -373,7 +372,6 @@ const tc=t=>/Barra/.test(t)?'aud':/RGB/.test(t)?'rgb':/Mini LED/.test(t)?'mini':
 const ESTX={no:'Sin stock',lo:'Reponer',ok:'OK'};
 const byId=(st,id)=>st.items.find(x=>x.id===id);
 const pad=n=>String(n).padStart(2,'0');
-let hf='hoy';try{hf=localStorage.getItem('sh-hf')||'hoy'}catch(e){}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -444,12 +442,9 @@ function renderVentas(){
   ${meta?`<p class="sub" style="margin:6px 0 0">${pc>=100?'Meta cumplida, '+money(T-meta)+' sobre la meta.':Math.round(pc)+'% de la meta. Faltan '+money(meta-T)+'.'}</p>`:'<p class="sub" style="margin:6px 0 0">Escribe la meta mensual cuando la entreguen y presiona Guardar.</p>'}`;
  $('weeks').innerHTML=weeksOf(sel).map(w=>{const p=w.g?w.tot/w.g*100:0;return `<div class="wkr ${w.now?'now':''}"><div class="l">Semana ${w.i}<span>${w.lab}</span></div>
   <div class="r"><b>${money(w.tot)}</b>${w.g?`meta ${money(w.g)} · ${Math.round(p)}%`:`${w.q} u. · sin meta`}</div></div>`}).join('');
- {const t=today(),d=new Date(t+'T12:00:00'),lun=new Date(d);lun.setDate(d.getDate()-((d.getDay()+6)%7));const iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()),dom=new Date(lun);dom.setDate(lun.getDate()+6);
-  const ok={hoy:f=>f===t,sem:f=>f>=iso(lun)&&f<=iso(dom),mes:f=>f.slice(0,7)===t.slice(0,7),todo:()=>true}[hf]||(()=>true),LB={hoy:'hoy',sem:'esta semana',mes:'este mes',todo:'en total'}[hf];
-  const ds=S.sales.filter(v=>ok(v.f)).sort((a,b)=>b.f.localeCompare(a.f)||b.id.localeCompare(a.id));
-  document.querySelectorAll('#hf [data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===hf));
-  $('hsum').textContent=ds.length?`${ds.length} ${ds.length===1?'venta':'ventas'} ${LB} · ${money(sumT(ds))}`:'Sin ventas '+LB;
-  $('det').innerHTML=ds.length?hTable(ds):`<p class="sub" style="padding:8px">Sin ventas ${LB}.</p>`}
+ {const t=today(),ds=S.sales.filter(v=>v.f===t); // más reciente primero; solo las ventas de hoy; semana y mes ya tienen su apartado
+  $('hsum').textContent=ds.length?`${ds.length} ${ds.length===1?'venta':'ventas'} hoy · ${money(sumT(ds))}`:'Sin ventas hoy';
+  $('det').innerHTML=ds.length?hTable(ds):'<p class="sub" style="padding:8px">Aún no hay ventas hoy.</p>'}
  {const W=weeksOf(sel),vsm=salesOf(sel),y=sel.slice(0,4);
  $('wssum').textContent=`${ymLabel(sel)} · ${vsm.length} ${vsm.length===1?'venta':'ventas'} en ${W.length} semanas`;
  $('wsl').innerHTML=W.map(w=>{const ws=vsm.filter(v=>{const d=+v.f.slice(8);return d>=w.a&&d<=w.b}).sort((x,z)=>z.f.localeCompare(x.f)||z.id.localeCompare(x.id));
@@ -537,8 +532,7 @@ fs.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;setDate
 const undoH=async e=>{const b=e.target.closest('[data-undo]');if(!b||busy)return;const id=b.dataset.undo;
  if(undoArm!==id){undoArm=id;render();return}undoArm=null;
  await commit([{id:uid(),type:'sale.void',sale_id:id}]);render()};
-$('det').addEventListener('click',undoH);
-$('hf').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;hf=b.dataset.h;try{localStorage.setItem('sh-hf',hf)}catch(e){}render()});$('wsl').addEventListener('click',undoH);
+$('det').addEventListener('click',undoH);$('wsl').addEventListener('click',undoH);
 const TVK=[['Modelo','modelo'],['Código','codigo'],['Tecnología','tec'],['Iluminación','ilum'],['Zonas de atenuación','zonas'],['Resolución','res'],['Refresco nativo','hz'],['Sistema operativo','so'],['HDMI','hdmi'],['Dolby Vision','dv']];
 const AUK=[['Modelo','modelo'],['Código','codigo'],['Tipo','tec'],['Canales','canales'],['Potencia','potencia'],['Subwoofer','sub'],['Audio','decod'],['Conexiones','conex'],['Bluetooth','bt'],['Medidas de la barra','medidas']];
 let edCat='tv';
