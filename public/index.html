@@ -327,7 +327,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 <button type="button" class="btn red" id="del">Eliminar modelo</button>
 </div></form>
 </div></div>
-<div class="ov on" id="login"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lt">
+<div class="ov" id="login"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lt">
 <h2 id="lt" style="margin-top:0">Stock y ventas Hisense</h2><p class="sub">Ingresa el PIN de la tienda.</p>
 <form id="lform"><div class="sf"><label class="w4">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label></div>
 <div class="bar" style="margin-top:12px"><button class="btn pri" id="lbtn" type="submit">Entrar</button></div><p class="fmsg" id="lmsg" role="status"></p></form>
@@ -563,11 +563,11 @@ async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'Conte
  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||'Error '+r.status);e.status=r.status;throw e}return j}
 function setServer(st){const dr=genOps('');server=st;ls.set(KC,st);rebuild();S=clone(saved);dr.forEach(op=>applyLocal(S,op));lastSync=new Date();render()}
 async function flush(){if(flushing||!token)return;flushing=true;renderSync();
- try{while(queue.length){const part=queue.slice(0,200),r=await api('/api/ops',{method:'POST',body:JSON.stringify({ops:part})});
+ try{let rej='';while(queue.length){const part=queue.slice(0,200),r=await api('/api/ops',{method:'POST',body:JSON.stringify({ops:part})});
    const done=new Set([...r.applied,...r.rejected.map(x=>x.id)]);queue=queue.filter(o=>!done.has(o.id));ls.set(KQ,queue);
-   lastErr=r.rejected.length?'El servidor rechazó '+r.rejected.length+' cambio(s): '+r.rejected.map(x=>x.error).join(', '):lastErr;setServer(r.state)}
-  if(!queue.length&&(!lastSync||Date.now()-lastSync>1500))setServer(await api('/api/state'));online=true}
- catch(e){if(e.status===401){token='';ls.set(KT,'');showLogin()}else online=false}
+   if(r.rejected.length)rej='El servidor rechazó '+r.rejected.length+' cambio(s): '+r.rejected.map(x=>x.error).join(', ');setServer(r.state)}
+  if(!queue.length&&(!lastSync||Date.now()-lastSync>1500))setServer(await api('/api/state'));online=true;if(lastErr!==rej){lastErr=rej;render()}}
+ catch(e){if(e.status===401){token='';ls.set(KT,'');showLogin()}else if(e.status){online=true;lastErr='El servidor respondió con un error ('+e.message+'). Lo registrado queda guardado en este celular y se enviará después.';render()}else online=false}
  finally{flushing=false;renderSync()}}
 async function commit(extra){busy=true;const note=$('mnote').value.trim(),ops=[...genOps(note),...(extra||[])];
  queue.push(...ops);ls.set(KQ,queue);rebuild();S=clone(saved);$('mnote').value='';busy=false;render();flush();return true}
