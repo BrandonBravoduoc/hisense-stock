@@ -1,6 +1,6 @@
 // Lectura de precios de falabella.com y comparación con la base. Sin dependencias: se prueba con node --test.
 export const BUSQUEDAS = ['smart tv hisense', 'televisor hisense', 'tv hisense', 'hisense qled', 'hisense mini led',
-  'barra de sonido hisense', 'soundbar hisense', 'hisense'];
+  'barra de sonido hisense', 'soundbar hisense', 'proyector hisense', 'hisense'];
 export const VENDEDORES = /^(Falabella|Hisense)$/i;
 
 const num = v => Number(String(v ?? '').replace(/\D/g, '')) || 0;
@@ -13,7 +13,7 @@ export function parseBusqueda(html) {
   const productos = [];
   for (const r of pp.results || []) {
     if (!/hisense/i.test(r.brand || '') || !VENDEDORES.test(r.sellerName || '')) continue;
-    if (!/tv|televisor|soundbar|barra|sonido/i.test(r.displayName || '')) continue;
+    if (!/tv|televisor|soundbar|barra|sonido|proyector/i.test(r.displayName || '')) continue;
     const pr = {};
     for (const p of r.prices || []) pr[p.type] = num(p.price?.[0]);
     productos.push({
