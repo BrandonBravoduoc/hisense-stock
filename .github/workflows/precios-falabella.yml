@@ -1,0 +1,56 @@
+name: precios-falabella
+
+# Cada mañana revisa los precios de los productos Hisense en falabella.com.
+# Si cambiaron, abre (o actualiza) un pull request con la migración: nada se aplica sin aprobación.
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 07:17 en Chile (verano, UTC-3); 06:17 en invierno
+  pull_request:              # si cambia el script, se prueba en modo revisión (sin pull request)
+    paths: ["scripts/falabella-*", ".github/workflows/precios-falabella.yml"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Solo revisar y mostrar el resumen (sin pull request)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: precios-falabella
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - name: Revisar precios en Falabella
+        id: rev
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESUMEN: ${{ runner.temp }}/resumen.md
+        run: node scripts/falabella-precios.mjs ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)) && '--dry-run' || '' }}
+      - name: Abrir o actualizar el pull request
+        if: steps.rev.outputs.cambios == 'si' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FECHA: ${{ steps.rev.outputs.fecha }}
+        run: |
+          git config user.name "revision-precios[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B precios/falabella-auto
+          git add db/migrations
+          git commit -m "chore: precios de falabella.com al $FECHA"
+          git push -f origin precios/falabella-auto
+          title="Precios de Falabella al $FECHA"
+          pr=$(gh pr list --head precios/falabella-auto --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/resumen.md"
+          else gh pr create --base main --head precios/falabella-auto --title "$title" --body-file "$RUNNER_TEMP/resumen.md"; fi
