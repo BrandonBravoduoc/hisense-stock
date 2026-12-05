@@ -68,5 +68,13 @@ test('flujo completo de la API', { skip }, async () => {
   pr = r.body.state.products.find(p => p.id === pid);
   assert.deepEqual([pr.stock, pr.dev], [2, 2]);                          // la Boleta solo descuenta la unidad para venta
 
+  // Tres precios: tienda, internet y CMR; 0 en internet/CMR deja el campo vacío.
+  r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'price.set', product_id: pid, precio: 159990, precio_internet: 149990, precio_cmr: 139990 }] }, token);
+  pr = r.body.state.products.find(p => p.id === pid);
+  assert.deepEqual([pr.precio, pr.precio_internet, pr.precio_cmr], [159990, 149990, 139990]);
+  r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'price.set', product_id: pid, precio_cmr: 0 }] }, token);
+  pr = r.body.state.products.find(p => p.id === pid);
+  assert.deepEqual([pr.precio, pr.precio_internet, pr.precio_cmr], [159990, 149990, null]);
+
   const { db } = await import('../api/_lib.js'); await db().end();
 });
