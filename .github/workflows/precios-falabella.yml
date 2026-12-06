@@ -1,12 +1,11 @@
 name: precios-falabella
 
-# Tres veces al día lee los precios de los productos Hisense en falabella.com y los actualiza en la app.
+# Dos veces al día lee los precios de los productos Hisense en falabella.com y los actualiza en la app.
 # Los cambios de más del 50 % no se aplican (posible error de lectura) y quedan en el resumen de la ejecución.
 on:
   schedule:
-    - cron: "17 10 * * *"   # 07:17 en Chile (verano, UTC-3)
-    - cron: "17 15 * * *"   # 12:17
-    - cron: "17 20 * * *"   # 17:17
+    - cron: "17 10 * * *"   # 07:17 en Chile (verano, UTC-3), antes de abrir
+    - cron: "17 16 * * *"   # 13:17, por si cambian durante la mañana (suelen cambiar los martes)
   pull_request:              # si cambia el script, se prueba sin aplicar nada
     paths: ["scripts/falabella-*", ".github/workflows/precios-falabella.yml"]
   workflow_dispatch:

@@ -7,7 +7,7 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) 
 - Fases 1 a 6 de diseño: listas (versión corta por plazo).
 - Sprint 0 (MVP): desplegado en https://hisense-stock.vercel.app (Neon + Vercel + GitHub Actions).
 - Códigos largos (EAN-13 694…) cargados para los 21 TV (50Q6QV con el código interno 208… de la tienda); la ficha muestra el código de barras para pistolear.
-- Precios de falabella.com automáticos (`.github/workflows/precios-falabella.yml` + `scripts/falabella-precios.mjs`): 3 veces al día (07:17, 12:17, 17:17) actualiza precio internet/CMR en la base sin aprobación; registra cada cambio en `precios_log` y la tarjeta muestra "Cambió el … · antes $…" por 36 h. Cambios >50 % no se aplican (posible error de lectura). Modelos nuevos solo se informan en el resumen de la ejecución. El precio tienda no se toca.
+- Precios de falabella.com automáticos (`.github/workflows/precios-falabella.yml` + `scripts/falabella-precios.mjs`): 2 veces al día (07:17 y 13:17) actualiza precio internet/CMR en la base sin aprobación; registra cada cambio en `precios_log` y la tarjeta muestra "Cambió el … · antes $…" por 36 h. Cambios >50 % no se aplican (posible error de lectura). Modelos nuevos solo se informan en el resumen de la ejecución. El precio tienda no se toca.
 - Pendiente Sprint 1: códigos corto y largo de las barras de sonido; acceso con correo; CSV; agregar productos; evaluar ORM (Drizzle).
 
 ## Stack
@@ -23,6 +23,7 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) 
 - 4 usuarios con los mismos permisos; sin administrador en el piloto.
 - Acceso por PIN de tienda ahora; correo en el Sprint 1.
 - Cada producto guarda código corto (internet) y código largo (caja); se busca por ambos.
+- Sincronización sin consultas periódicas: al abrir la app, al volver a ella (si pasaron 2 min), al empezar una venta, tras cada cambio y al tocar el indicador.
 - Sin internet: cola de operaciones idempotentes (UUID) en el celular; stock por deltas.
 - Presupuesto $0; sin datos personales; sin pagos; sin migrar ventas del artefacto. Se precarga el catálogo (39 productos con los 3 proyectores láser de la migración 010, categoría `proy`; antes 36 desde la migración 007: modelos vendidos por Falabella o por la tienda oficial Hisense en falabella.com) con fichas, códigos y precios. Precios internet/CMR de falabella.com: oferta principal en `precio_internet`/`precio_cmr`, oferta de la tienda Hisense en `ficha.h` (sku, pid, pi, pc); los enlaces usan el product id (`pid`), que en vendedores externos es distinto del SKU.
 - Plazo: MVP desplegado el 5 dic 2026 en ≈ 2 h.
