@@ -3,7 +3,7 @@
 export const CUP = 0.1;          // cupón: 10 % por unidad
 export const CUPMAX = 50000;     // tope del cupón por unidad
 export const TIPOS = ['Kiosco', 'Boleta', 'F12'];
-export const VEND = ['Brandon', 'Barbara', 'Nicolas', 'Vania'];
+export const VEND = ['Brandon', 'Barbara', 'Nicolas'];
 
 /** Descuento CMR por unidad: solo si se paga con CMR y el precio CMR del modelo es menor que el precio de venta. */
 export const cmrDesc = (p, pc) => (pc > 0 && pc < p ? p - pc : 0);

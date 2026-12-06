@@ -30,7 +30,7 @@ test('flujo completo de la API', { skip }, async () => {
   const stock0 = r.body.state.products.find(p => p.id === pid).stock;
 
   const sid = randomUUID();
-  const sale = { id: randomUUID(), type: 'sale.create', sale: { id: sid, fecha: '2026-12-05', product_id: pid, q: 2, p: 149990, cup: true, tipo: 'Boleta', vend: 'Vania' } };
+  const sale = { id: randomUUID(), type: 'sale.create', sale: { id: sid, fecha: '2026-12-05', product_id: pid, q: 2, p: 149990, cup: true, tipo: 'Boleta', vend: 'Nicolas' } };
   r = await call(ops, 'POST', { ops: [sale, sale] }, token);              // enviada dos veces: no se duplica
   let st = r.body.state, s = st.sales.filter(v => v.id === sid);
   assert.equal(s.length, 1);
@@ -51,7 +51,7 @@ test('flujo completo de la API', { skip }, async () => {
 
   r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'meta.set', mes: '2026-12', monto: 8000000 },
     { id: randomUUID(), type: 'product.codes', product_id: pid, cod_corto: '80748821', cod_largo: '6942351427140' },
-    { id: randomUUID(), type: 'sale.create', sale: { id: randomUUID(), fecha: 'mal', product_id: pid, q: 1, p: 1, tipo: 'Boleta', vend: 'Vania' } }] }, token);
+    { id: randomUUID(), type: 'sale.create', sale: { id: randomUUID(), fecha: 'mal', product_id: pid, q: 1, p: 1, tipo: 'Boleta', vend: 'Nicolas' } }] }, token);
   assert.equal(r.body.state.metas['2026-12'], 8000000);
   assert.equal(r.body.state.products.find(p => p.id === pid).cod_largo, '6942351427140');
   assert.equal(r.body.rejected.length, 1);
@@ -79,7 +79,7 @@ test('flujo completo de la API', { skip }, async () => {
   // Venta con CMR: el servidor usa el precio CMR de la base, no el del celular.
   await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'price.set', product_id: pid, precio_cmr: 139990 }] }, token);
   const sc = randomUUID();
-  r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'sale.create', sale: { id: sc, fecha: '2026-12-05', product_id: pid, q: 1, p: 159990, cmr: true, pc: 1, tipo: 'Kiosco', vend: 'Vania' } }] }, token);
+  r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'sale.create', sale: { id: sc, fecha: '2026-12-05', product_id: pid, q: 1, p: 159990, cmr: true, pc: 1, tipo: 'Kiosco', vend: 'Nicolas' } }] }, token);
   const vc = r.body.state.sales.find(v => v.id === sc);
   assert.deepEqual([vc.cmr, vc.dcmr, vc.tot], [true, 20000, 139990]);
 

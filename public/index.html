@@ -410,7 +410,7 @@ const FOf=it=>isA(it)?AFIELDS:isP(it)?PFIELDS.filter(([,k])=>k==='codigo'||k==='
 const salesOf=ym=>S.sales.filter(v=>v.f.slice(0,7)===ym);
 const sumT=a=>a.reduce((x,v)=>x+v.tot,0),sumQ=a=>a.reduce((x,v)=>x+v.q,0);
 const TIPOS=[['Kiosco','Internet (página)'],['Boleta','Venta directa en caja'],['F12','Despacho, pasa por caja']];
-const VEND=['Brandon','Barbara','Nicolas','Vania'];
+const VEND=['Brandon','Barbara','Nicolas'];
 const CUP=.1,CUPMAX=50000;
 function weeksOf(ym){return R.weeksOf(ym,salesOf(ym),S.metas[ym]||0,today()).map(w=>({...w,lab:w.a+'–'+w.b+' '+MESC[+ym.slice(5)-1]}))}
 function months(){const s=new Set([today().slice(0,7),...S.sales.map(v=>v.f.slice(0,7)),...Object.keys(S.metas)]);return[...s].sort().reverse()}

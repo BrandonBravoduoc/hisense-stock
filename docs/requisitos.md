@@ -12,7 +12,7 @@ Aplicación web sencilla, usable desde el celular, para que los 4 vendedores de 
 
 | Usuario | Quiénes | Objetivo |
 |---|---|---|
-| Vendedor | Brandon, Barbara, Nicolas y Vania (4 personas, mismos permisos) | Registrar ventas rápido, saber qué hay disponible y ver el avance de la meta |
+| Vendedor | Brandon, Barbara y Nicolas (3 personas, mismos permisos; Vania se retiró el 6 dic 2026) | Registrar ventas rápido, saber qué hay disponible y ver el avance de la meta |
 
 No hay administrador ni otros roles en el piloto: los 4 pueden hacer todo.
 
