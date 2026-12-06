@@ -39,3 +39,14 @@ test('compara con la base y arma la migración', () => {
   assert.match(sql, /'\{h,pi\}', '229990'::jsonb/);
   assert.match(resumen(res, '2026-12-06 07:17'), /\$599\.990 → \*\*\$579\.990\*\*/);
 });
+
+test('no aplica cambios de más del 50 % (posible error de lectura)', async () => {
+  const { separarDudosos } = await import('../scripts/falabella-lib.mjs');
+  const { ok, dudosos } = separarDudosos([
+    { modelo: 'A', antes: [349990, null], ahora: [329990, null] },
+    { modelo: 'B', antes: [1199990, null], ahora: [119990, null] },
+    { modelo: 'C', antes: [null, null], ahora: [99990, null] }
+  ]);
+  assert.deepEqual(ok.map(x => x.modelo), ['A', 'C']);
+  assert.deepEqual(dudosos.map(x => x.modelo), ['B']);
+});

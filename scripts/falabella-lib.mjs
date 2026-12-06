@@ -59,6 +59,19 @@ export function comparar(products, publicados) {
   return { cambios, nuevos, ausentes };
 }
 
+/**
+ * Separa los cambios dudosos (el precio internet sube o baja más de un 50 %): suelen ser errores de lectura.
+ * Esos no se aplican solos; quedan en el resumen para revisarlos.
+ */
+export function separarDudosos(cambios, umbral = 0.5) {
+  const ok = [], dudosos = [];
+  for (const c of cambios) {
+    const [a, b] = [c.antes[0], c.ahora[0]];
+    (a && b && Math.abs(b - a) / a > umbral ? dudosos : ok).push(c);
+  }
+  return { ok, dudosos };
+}
+
 const lit = x => (x == null ? 'NULL' : String(Math.round(x)));
 const q = s => `'${String(s).replace(/'/g, "''")}'`;
 
@@ -76,7 +89,8 @@ export function sqlCambios({ cambios, ausentes }, cuando) {
 
 const $ = n => (n == null || n === 0 ? '—' : '$' + Number(n).toLocaleString('es-CL'));
 /** Resumen en Markdown para el pull request. */
-export function resumen({ cambios, nuevos, ausentes }, cuando) {
+export function resumen(r, cuando) {
+  const { cambios, nuevos, ausentes } = r;
   const L = [`## Revisión de precios en falabella.com (${cuando})`, ''];
   if (cambios.length) {
     L.push('### Cambios de precio', '', '| Modelo | Oferta | Internet antes → ahora | CMR antes → ahora |', '|---|---|---|---|');
@@ -89,6 +103,9 @@ export function resumen({ cambios, nuevos, ausentes }, cuando) {
     for (const n of nuevos) L.push(`| ${n.sku} | ${n.vendedor} | ${n.nombre} | ${$(n.internet)} | ${$(n.cmr)} |`);
     L.push('');
   }
-  if (!cambios.length && !ausentes.length && !nuevos.length) L.push('Sin cambios.');
+  if (r.dudosos?.length) {
+    L.push('### No aplicados: cambio mayor al 50 % (revisar a mano)', '', ...r.dudosos.map(c => `- ${c.modelo} (${c.oferta}): ${$(c.antes[0])} → ${$(c.ahora[0])}`), '');
+  }
+  if (!cambios.length && !ausentes.length && !nuevos.length && !r.dudosos?.length) L.push('Sin cambios.');
   return L.join('\n');
 }
