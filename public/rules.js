@@ -5,13 +5,21 @@ export const CUPMAX = 50000;     // tope del cupón por unidad
 export const TIPOS = ['Kiosco', 'Boleta', 'F12'];
 export const VEND = ['Brandon', 'Barbara', 'Nicolas', 'Vania'];
 
-/** Totales de una venta. El cupón se aplica a cada unidad por separado, con tope por unidad. */
-export function saleCalc({ q, p, cup }) {
+/** Descuento CMR por unidad: solo si se paga con CMR y el precio CMR del modelo es menor que el precio de venta. */
+export const cmrDesc = (p, pc) => (pc > 0 && pc < p ? p - pc : 0);
+
+/**
+ * Totales de una venta. Primero el descuento CMR (si se marcó y el modelo lo tiene), luego el cupón,
+ * que se aplica a cada unidad sobre el precio ya rebajado, con tope por unidad.
+ */
+export function saleCalc({ q, p, cup, cmr, pc }) {
   q = Math.max(0, Math.floor(Number(q) || 0));
   p = Math.max(0, Math.round(Number(p) || 0));
-  const du = cup ? Math.min(Math.round(p * CUP), CUPMAX) : 0;
-  const sub = q * p, descu = q * du;
-  return { q, p, du, sub, descu, tot: sub - descu };
+  const dc = cmr ? cmrDesc(p, Math.round(Number(pc) || 0)) : 0;
+  const pu = p - dc;
+  const du = cup ? Math.min(Math.round(pu * CUP), CUPMAX) : 0;
+  const sub = q * p, dcmr = q * dc, descu = q * (dc + du);
+  return { q, p, dc, pu, du, sub, dcmr, descu, tot: sub - descu };
 }
 
 /** Unidades que una venta descuenta del stock de tienda: solo Boleta, y nunca bajo 0. */

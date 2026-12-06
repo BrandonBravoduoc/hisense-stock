@@ -151,6 +151,7 @@ input[type=search]{flex:1 1 200px;border-radius:999px}
 .opts input:focus-visible+span{outline:3px solid var(--amb);outline-offset:2px}
 .cup{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;cursor:pointer}
 .cup input{width:22px;height:22px;accent-color:var(--t);flex:none}
+.cup.off{opacity:.55;cursor:default}.pill.p-cmr{background:var(--cmrl);color:var(--cmr)}#cmrl:has(input:checked){border-color:var(--cmr);background:var(--cmrl)}
 .cup:has(input:checked){border-color:var(--t);border-style:solid;background:var(--tl)}
 .brk{display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:15px;align-items:baseline}
 .brk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -274,6 +275,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 <div class="sf" id="lated" hidden style="margin-top:10px"><label class="w4">Fecha real de la venta<input type="date" name="fl"></label></div>
 <fieldset class="seg"><legend>Tipo de venta</legend><div class="opts g3" id="tipos"></div></fieldset>
 <fieldset class="seg"><legend>Vendedor</legend><div class="opts g4" id="vends"></div></fieldset>
+<label class="cup" id="cmrl"><input type="checkbox" name="cmr"> <span><b>Pago con tarjeta CMR</b><br><span class="sub" id="cmrh">Aplica el precio CMR del modelo</span></span></label>
 <label class="cup"><input type="checkbox" name="cup"> <span><b>Cupón de descuento</b><br><span class="sub">10% por televisor, con tope de $50.000 por unidad</span></span></label>
 <div class="sf" style="margin-top:12px"><label class="w4">Descripción (opcional)<input name="n" placeholder="N.º de boleta o detalle (sin datos del cliente)"></label></div>
 <div class="tot"><div class="brk" id="brk"></div><span class="acts"><button class="btn" type="button" id="sclr">Limpiar</button><button class="btn pri" type="submit" id="sbtn">Registrar venta</button></span></div>
@@ -356,11 +358,11 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
 let server=ls.get(KC,null),queue=ls.get(KQ,[]),token=ls.get(KT,''),online=navigator.onLine,flushing=false,lastErr='',lastSync=null;
 function fromServer(st){return{items:st.products.map(p=>{const it={...(p.ficha||{}),id:p.id,modelo:p.modelo,codigo:p.cod_corto||'',ean:p.cod_largo||'',precio:p.precio,pi:p.precio_internet||0,pc:p.precio_cmr||0,stock:p.stock,min:p.min};if(p.cat==='audio'||p.cat==='proy')it.cat=p.cat;if(p.dev)it.dev=p.dev;return it}),
- sales:st.sales.map(s=>({id:s.id,f:s.f,iid:s.product_id,m:s.modelo,q:s.q,p:s.p,sub:s.sub,cup:s.cup,desc:s.descu,tot:s.tot,tipo:s.tipo,vend:s.vend,late:s.late,ded:s.ded,n:s.nota||''})),metas:{...st.metas},info:{...(st.info||{})},log:[],updated:st.serverTime}}
+ sales:st.sales.map(s=>({id:s.id,f:s.f,iid:s.product_id,m:s.modelo,q:s.q,p:s.p,sub:s.sub,cup:s.cup,cmr:!!s.cmr,dcmr:s.dcmr||0,desc:s.descu,tot:s.tot,tipo:s.tipo,vend:s.vend,late:s.late,ded:s.ded,n:s.nota||''})),metas:{...st.metas},info:{...(st.info||{})},log:[],updated:st.serverTime}}
 function applyLocal(st,op){const x=op.product_id?st.items.find(i=>i.id===op.product_id):null;
  switch(op.type){
-  case 'sale.create':{const s=op.sale,it=st.items.find(i=>i.id===s.product_id);if(!it||st.sales.some(v=>v.id===s.id))return;const k=R.saleCalc(s),ded=R.dedFor(s.tipo,k.q,it.stock-(it.dev||0));it.stock-=ded;
-   st.sales.unshift({id:s.id,f:s.fecha,iid:it.id,m:it.modelo,q:k.q,p:k.p,sub:k.sub,cup:!!s.cup,desc:k.descu,tot:k.tot,tipo:s.tipo,vend:s.vend,late:!!s.late,ded,n:s.nota||''});break}
+  case 'sale.create':{const s=op.sale,it=st.items.find(i=>i.id===s.product_id);if(!it||st.sales.some(v=>v.id===s.id))return;const k=R.saleCalc({...s,pc:it.pc}),ded=R.dedFor(s.tipo,k.q,it.stock-(it.dev||0));it.stock-=ded;
+   st.sales.unshift({id:s.id,f:s.fecha,iid:it.id,m:it.modelo,q:k.q,p:k.p,sub:k.sub,cup:!!s.cup,cmr:k.dcmr>0,dcmr:k.dcmr,desc:k.descu,tot:k.tot,tipo:s.tipo,vend:s.vend,late:!!s.late,ded,n:s.nota||''});break}
   case 'sale.void':{const v=st.sales.find(z=>z.id===op.sale_id);if(!v)return;st.sales=st.sales.filter(z=>z!==v);const it=st.items.find(i=>i.id===v.iid);if(it)it.stock+=v.ded||0;break}
   case 'stock.adjust':if(x)x.stock=Math.max(x.dev||0,x.stock+op.delta);break;
   case 'dev.adjust':if(x){const n=Math.min(x.stock,Math.max(0,(x.dev||0)+op.delta));if(n)x.dev=n;else delete x.dev}break;
@@ -439,7 +441,7 @@ function renderStock(){
 function split(vs,key,keys){const o={};keys.forEach(k=>o[k]=0);vs.forEach(v=>{const k=v[key]||'Sin dato';o[k]=(o[k]||0)+v.tot});return Object.entries(o).filter(([k,v])=>keys.includes(k)||v)}
 function lines(arr){return `<ul>${arr.map(([k,v])=>`<li><span>${esc(k)}</span><span class="n">${money(v)}</span></li>`).join('')}</ul>`}
 const HTH=`<thead><tr><th>Fecha</th><th>Modelo</th><th class="n">Cant.</th><th class="n">Total</th><th>Tipo</th><th>Vendedor</th><th class="n">Precio unit.</th><th class="n">Subtotal</th><th class="n">Cupón</th><th>Descripción</th><th></th></tr></thead>`;
-const hRow=v=>`<tr><td class="nw">${+v.f.slice(8)} ${MESC[+v.f.slice(5,7)-1]}</td><td><b>${esc(v.m)}</b></td><td class="n">${v.q}</td><td class="n"><b>${money(v.tot)}</b></td><td>${v.tipo?`<span class="pill p-${esc(v.tipo)}">${esc(v.tipo)}</span>`:'—'}</td><td>${esc(v.vend||'—')}</td><td class="n">${money(v.p)}</td><td class="n">${money(v.sub??v.q*v.p)}</td><td class="n">${v.desc?'−'+money(v.desc):'—'}</td><td class="ds">${esc(v.n||'—')}</td><td><button class="btn xs ${undoArm===v.id?'redf':'red'}" data-undo="${esc(v.id)}">${undoArm===v.id?'Confirmar':'Anular'}</button></td></tr>`;
+const hRow=v=>`<tr><td class="nw">${+v.f.slice(8)} ${MESC[+v.f.slice(5,7)-1]}</td><td><b>${esc(v.m)}</b></td><td class="n">${v.q}</td><td class="n"><b>${money(v.tot)}</b></td><td>${v.tipo?`<span class="pill p-${esc(v.tipo)}">${esc(v.tipo)}</span>`:'—'}${v.cmr?' <span class="pill p-cmr">CMR</span>':''}</td><td>${esc(v.vend||'—')}</td><td class="n">${money(v.p)}</td><td class="n">${money(v.sub??v.q*v.p)}</td><td class="n">${v.desc?'−'+money(v.desc):'—'}</td><td class="ds">${esc(v.n||'—')}</td><td><button class="btn xs ${undoArm===v.id?'redf':'red'}" data-undo="${esc(v.id)}">${undoArm===v.id?'Confirmar':'Anular'}</button></td></tr>`;
 const hTable=arr=>`<table class="tb ht">${HTH}<tbody>${arr.map(hRow).join('')}</tbody></table>`;
 function renderVentas(){
  const ms=months();if(!ms.includes(sel))sel=ms[0];
@@ -516,8 +518,12 @@ setDate();setInterval(setDate,60000);document.addEventListener('visibilitychange
 $('tipos').innerHTML=TIPOS.map(([k])=>`<label><input type="radio" name="tipo" value="${k}" required><span>${k}</span></label>`).join('');
 $('vends').innerHTML=VEND.map(k=>`<label><input type="radio" name="vend" value="${k}" required><span>${k}</span></label>`).join('');
 try{const lv=localStorage.getItem('sh-vend');const r=fs.querySelector(`input[name=vend][value="${lv}"]`);if(r)r.checked=true}catch(e){}
-function calc(){const k=R.saleCalc({q:fs.elements.q.value,p:fs.elements.p.value,cup:fs.elements.cup.checked});return{...k,desc:k.descu}}
-function calcT(){const c=calc();$('brk').innerHTML=`<span>Subtotal (${c.q} × ${money(c.p)})</span><span class="n">${money(c.sub)}</span>${fs.elements.cup.checked?`<span class="d">Cupón (${c.q} × ${money(c.du)}${c.du===CUPMAX?', tope':''})</span><span class="n d">−${money(c.desc)}</span>`:''}<span>Total</span><span class="n t">${money(c.tot)}</span>${stockLine(c)}`}
+function cmrPc(){const it=byId(S,fs.elements.iid.value);return it&&it.pc||0}
+function cmrUI(){const it=byId(S,fs.elements.iid.value),p=Math.round(Number(fs.elements.p.value)||0),pc=cmrPc(),ok=!!it&&R.cmrDesc(p,pc)>0,b=fs.elements.cmr;
+ b.disabled=!ok;if(!ok)b.checked=false;$('cmrl').classList.toggle('off',!ok);
+ $('cmrh').textContent=!it?'Elige un modelo':ok?`Precio CMR ${money(pc)} (−${money(p-pc)} por unidad)`:pc?'El precio CMR no es menor que el precio de venta':'Este modelo no tiene descuento CMR'}
+function calc(){cmrUI();const k=R.saleCalc({q:fs.elements.q.value,p:fs.elements.p.value,cup:fs.elements.cup.checked,cmr:fs.elements.cmr.checked,pc:cmrPc()});return{...k,desc:k.descu}}
+function calcT(){const c=calc();$('brk').innerHTML=`<span>Subtotal (${c.q} × ${money(c.p)})</span><span class="n">${money(c.sub)}</span>${c.dcmr?`<span class="d">Descuento CMR (${c.q} × ${money(c.dc)})</span><span class="n d">−${money(c.dcmr)}</span>`:''}${fs.elements.cup.checked?`<span class="d">Cupón (${c.q} × ${money(c.du)}${c.du===CUPMAX?', tope':''})</span><span class="n d">−${money(c.desc)}</span>`:''}<span>Total</span><span class="n t">${money(c.tot)}</span>${stockLine(c)}`}
 function stockLine(c){const it=byId(S,fs.elements.iid.value);if(!it||it.web)return '';const d=disp(it),tipo=(fs.querySelector('input[name=tipo]:checked')||{}).value,falta=tipo==='Boleta'&&c.q>d;
  return `<span class="${falta?'sw':''}">Para venta en tienda${falta?(d?' (solo quedan '+d+')':' (no quedan)'):''}</span><span class="n ${falta?'sw':''}">${d}</span>`}
 function loadPrice(){const it=byId(S,fs.elements.iid.value),p=fs.elements.p;
@@ -531,7 +537,7 @@ $('iq').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase()
  const ps=ex?[ex]:S.items.filter(it=>(it.modelo+' '+it.codigo+' '+(it.ean||'')+' '+(it.h&&it.h.sku||'')).toLowerCase().includes(v));
  if(ps.length===1){fs.elements.iid.value=ps[0].id;loadPrice();msg(`Producto: ${ps[0].modelo}`+(ex?' (por código)':''),'k')}else msg(ps.length?`${ps.length} productos coinciden; sigue escribiendo o elige en la lista.`:'Ningún producto con ese código.',ps.length?'':'e')});
 fs.elements.late.addEventListener('change',e=>setLate(e.target.checked));fs.elements.fl.addEventListener('change',setDate);
-$('sclr').addEventListener('click',()=>{fs.elements.iid.value='';$('iq').value='';fs.elements.q.value=1;setDate();fs.elements.n.value='';fs.elements.cup.checked=false;
+$('sclr').addEventListener('click',()=>{fs.elements.iid.value='';$('iq').value='';fs.elements.q.value=1;setDate();fs.elements.n.value='';fs.elements.cup.checked=false;fs.elements.cmr.checked=false;
  fs.querySelectorAll('input[name=tipo],input[name=vend]').forEach(r=>r.checked=false);fs.elements.late.checked=false;setLate(false);loadPrice();msg('Formulario limpio.');fs.elements.iid.focus()});
 $('pedit').addEventListener('click',()=>{const p=fs.elements.p;p.readOnly=false;$('pedit').hidden=true;p.focus();p.select()});
 fs.addEventListener('input',calcT);fs.addEventListener('change',calcT);
@@ -543,10 +549,10 @@ fs.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;setDate
  if(!it)return msg('Elige un modelo.','e');if(c.q<1)return msg('La cantidad debe ser al menos 1.','e');
  if(!tipo)return msg('Elige el tipo de venta: Kiosco, Boleta o F12.','e');if(!vend)return msg('Elige el vendedor.','e');
  if(c.p<=0)return msg('Escribe el precio unitario.','e');if(!/^\d{4}-\d{2}-\d{2}$/.test(fd))return msg('Revisa la fecha.','e');
- const sid=uid(),op={id:uid(),type:'sale.create',sale:{id:sid,fecha:fd,product_id:it.id,q:c.q,p:c.p,cup:fs.elements.cup.checked,tipo,vend,late:fs.elements.late.checked,nota:fs.elements.n.value.trim()}};
+ const sid=uid(),op={id:uid(),type:'sale.create',sale:{id:sid,fecha:fd,product_id:it.id,q:c.q,p:c.p,cup:fs.elements.cup.checked,cmr:fs.elements.cmr.checked,tipo,vend,late:fs.elements.late.checked,nota:fs.elements.n.value.trim()}};
  try{localStorage.setItem('sh-vend',vend)}catch(e){}
  const ok=await commit([op]);const v=saved.sales.find(z=>z.id===sid)||{q:c.q,tot:c.tot,ded:0,late:op.sale.late,f:fd};
- if(ok){fs.elements.late.checked=false;setLate(false);fs.elements.q.value=1;fs.elements.n.value='';$('iq').value='';fs.elements.cup.checked=false;fs.querySelectorAll('input[name=tipo]').forEach(r=>r.checked=false);sel=fd.slice(0,7);render();loadPrice();msg(`Venta registrada: ${v.q} × ${it.modelo} por ${money(v.tot)} (${tipo}, ${vend})${v.late?', con fecha '+dLabel(v.f):''}.`+(tipo==='Boleta'?(v.ded?(v.ded===1?' Se descontó 1 unidad del stock de tienda.':` Se descontaron ${v.ded} unidades del stock de tienda.`):' No había stock en tienda para descontar.'):' No descuenta stock de tienda.')+(navigator.onLine?'':' Sin conexión: se enviará al volver la señal.'),'k')}});
+ if(ok){fs.elements.late.checked=false;setLate(false);fs.elements.q.value=1;fs.elements.n.value='';$('iq').value='';fs.elements.cup.checked=false;fs.elements.cmr.checked=false;fs.querySelectorAll('input[name=tipo]').forEach(r=>r.checked=false);sel=fd.slice(0,7);render();loadPrice();msg(`Venta registrada: ${v.q} × ${it.modelo} por ${money(v.tot)} (${tipo}, ${vend})${v.late?', con fecha '+dLabel(v.f):''}.`+(tipo==='Boleta'?(v.ded?(v.ded===1?' Se descontó 1 unidad del stock de tienda.':` Se descontaron ${v.ded} unidades del stock de tienda.`):' No había stock en tienda para descontar.'):' No descuenta stock de tienda.')+(navigator.onLine?'':' Sin conexión: se enviará al volver la señal.'),'k')}});
 const undoH=async e=>{const b=e.target.closest('[data-undo]');if(!b||busy)return;const id=b.dataset.undo;
  if(undoArm!==id){undoArm=id;render();return}undoArm=null;
  await commit([{id:uid(),type:'sale.void',sale_id:id}]);render()};

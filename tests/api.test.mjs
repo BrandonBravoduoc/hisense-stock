@@ -76,5 +76,12 @@ test('flujo completo de la API', { skip }, async () => {
   pr = r.body.state.products.find(p => p.id === pid);
   assert.deepEqual([pr.precio, pr.precio_internet, pr.precio_cmr], [159990, 149990, null]);
 
+  // Venta con CMR: el servidor usa el precio CMR de la base, no el del celular.
+  await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'price.set', product_id: pid, precio_cmr: 139990 }] }, token);
+  const sc = randomUUID();
+  r = await call(ops, 'POST', { ops: [{ id: randomUUID(), type: 'sale.create', sale: { id: sc, fecha: '2026-12-05', product_id: pid, q: 1, p: 159990, cmr: true, pc: 1, tipo: 'Kiosco', vend: 'Vania' } }] }, token);
+  const vc = r.body.state.sales.find(v => v.id === sc);
+  assert.deepEqual([vc.cmr, vc.dcmr, vc.tot], [true, 20000, 139990]);
+
   const { db } = await import('../api/_lib.js'); await db().end();
 });
