@@ -1,6 +1,6 @@
 # App de stock y ventas Hisense (piloto)
 
-Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Vania) lleven stock, ventas y meta mensual de televisores y barras de sonido Hisense, sin depender de Claude. Base visual y funcional: el artefacto "Stock y ventas Hisense".
+Web app sencilla (PWA) para que 3 vendedores (Brandon, Barbara, Nicolas; Vania se retiró el 6 dic 2026, sus ventas pasadas se mantienen) lleven stock, ventas y meta mensual de televisores y barras de sonido Hisense, sin depender de Claude. Base visual y funcional: el artefacto "Stock y ventas Hisense".
 
 ## Estado
 
