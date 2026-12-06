@@ -7,7 +7,7 @@ const txt = (v, max = 200) => v == null ? null : String(v).slice(0, max);
 const DATE = /^\d{4}-\d{2}-\d{2}$/, MES = /^\d{4}-\d{2}$/;
 
 async function product(c, id) {
-  const r = await c.query('SELECT id, modelo, stock, dev FROM products WHERE id = $1 FOR UPDATE', [String(id)]);
+  const r = await c.query('SELECT id, modelo, stock, dev, precio_cmr FROM products WHERE id = $1 FOR UPDATE', [String(id)]);
   if (!r.rowCount) throw new Error('Producto no existe');
   return r.rows[0];
 }
@@ -22,11 +22,12 @@ async function apply(c, op) {
       if (!TIPOS.includes(s.tipo)) throw new Error('Tipo inválido');
       if (!VEND.includes(s.vend)) throw new Error('Vendedor inválido');
       const pr = await product(c, s.product_id);
-      const k = saleCalc({ q: int(s.q, 1, 999), p: int(s.p, 1, 1e8), cup: !!s.cup });
+      // El precio CMR sale de la base, no del celular: el descuento solo se aplica si el modelo lo tiene.
+      const k = saleCalc({ q: int(s.q, 1, 999), p: int(s.p, 1, 1e8), cup: !!s.cup, cmr: !!s.cmr, pc: pr.precio_cmr || 0 });
       const ded = dedFor(s.tipo, k.q, pr.stock - pr.dev); // solo descuenta unidades para venta, no las en devolución
-      await c.query(`INSERT INTO sales (id, fecha, product_id, modelo, q, p, cup, sub, descu, tot, tipo, vend, late, ded, nota)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) ON CONFLICT (id) DO NOTHING`,
-        [s.id, s.fecha, pr.id, pr.modelo, k.q, k.p, !!s.cup, k.sub, k.descu, k.tot, s.tipo, s.vend, !!s.late, ded, txt(s.nota)]);
+      await c.query(`INSERT INTO sales (id, fecha, product_id, modelo, q, p, cup, cmr, dcmr, sub, descu, tot, tipo, vend, late, ded, nota)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) ON CONFLICT (id) DO NOTHING`,
+        [s.id, s.fecha, pr.id, pr.modelo, k.q, k.p, !!s.cup, k.dcmr > 0, k.dcmr, k.sub, k.descu, k.tot, s.tipo, s.vend, !!s.late, ded, txt(s.nota)]);
       if (ded) {
         await c.query('UPDATE products SET stock = stock - $2, updated_at = now() WHERE id = $1', [pr.id, ded]);
         await c.query('INSERT INTO movements (product_id, d_stock, nota) VALUES ($1, $2, $3)', [pr.id, -ded, `Venta ${s.tipo} · ${s.vend}`]);
