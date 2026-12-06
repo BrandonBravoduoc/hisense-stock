@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { saleCalc, dedFor, weeksOf } from '../public/rules.js';
 
 test('cupón: 10 % por unidad', () => {
-  assert.deepEqual(saleCalc({ q: 2, p: 149990, cup: true }), { q: 2, p: 149990, du: 14999, sub: 299980, descu: 29998, tot: 269982 });
+  assert.deepEqual(saleCalc({ q: 2, p: 149990, cup: true }), { q: 2, p: 149990, dc: 0, pu: 149990, du: 14999, sub: 299980, dcmr: 0, descu: 29998, tot: 269982 });
 });
 test('cupón: tope de $50.000 por unidad', () => {
   const k = saleCalc({ q: 2, p: 579990, cup: true });
@@ -44,4 +44,14 @@ test('código largo EAN-13: valida dígito verificador y dibuja 95 módulos', as
   assert.equal(ean13Bits('4006381333931').length, 95);
   assert.match(ean13Svg('6942351427140'), /^<svg/);
   assert.equal(ean13Svg('123'), '');
+});
+
+test('descuento CMR: solo si se marca y el modelo tiene precio CMR menor; el cupón va sobre el precio rebajado', async () => {
+  const { saleCalc } = await import('../public/rules.js');
+  assert.deepEqual(saleCalc({ q: 2, p: 349990, cmr: true, pc: 344990 }).tot, 2 * 344990);
+  assert.equal(saleCalc({ q: 1, p: 349990, cmr: false, pc: 344990 }).tot, 349990);   // no marcado
+  assert.equal(saleCalc({ q: 1, p: 349990, cmr: true, pc: 0 }).tot, 349990);         // modelo sin CMR
+  assert.equal(saleCalc({ q: 1, p: 299990, cmr: true, pc: 344990 }).tot, 299990);    // CMR más caro: no aplica
+  const k = saleCalc({ q: 1, p: 349990, cmr: true, pc: 344990, cup: true });
+  assert.deepEqual([k.dcmr, k.du, k.tot], [5000, 34499, 344990 - 34499]);
 });
