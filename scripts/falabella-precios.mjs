@@ -1,9 +1,10 @@
-// Revisa los precios de los productos Hisense en falabella.com y prepara una migración con los cambios.
+// Revisa los precios de los productos Hisense en falabella.com y los actualiza en la base.
 // Uso: DATABASE_URL=... node scripts/falabella-precios.mjs [--dry-run]
-// Escribe db/migrations/NNN_precios_falabella_AAAAMMDD.sql (si hay cambios) y el resumen en RESUMEN (por defecto resumen-precios.md).
-import { readdir, writeFile, appendFile } from 'node:fs/promises';
+//   --dry-run: solo muestra el resumen, no cambia nada.
+// Cambios de más del 50 % no se aplican (posible error de lectura): quedan en el resumen.
+import { writeFile, appendFile } from 'node:fs/promises';
 import pg from 'pg';
-import { BUSQUEDAS, parseBusqueda, comparar, sqlCambios, resumen } from './falabella-lib.mjs';
+import { BUSQUEDAS, parseBusqueda, comparar, separarDudosos, sqlCambios, resumen } from './falabella-lib.mjs';
 
 const dry = process.argv.includes('--dry-run');
 const url = process.env.DATABASE_URL;
@@ -31,22 +32,25 @@ if (publicados.size < 10) { console.error('Muy pocos productos: la lectura de Fa
 
 const ssl = /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false };
 const c = new pg.Client({ connectionString: url, ssl }); await c.connect();
-const { rows } = await c.query('SELECT id, modelo, cod_corto, ficha, precio_internet, precio_cmr FROM products');
-await c.end();
+try {
+  const { rows } = await c.query('SELECT id, modelo, cod_corto, ficha, precio_internet, precio_cmr FROM products');
+  const cuando = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'short' }).format(new Date());
+  const r = comparar(rows, [...publicados.values()]);
+  const { ok, dudosos } = separarDudosos(r.cambios);
+  const aplicar = { ...r, cambios: ok, dudosos };
+  const md = resumen(aplicar, cuando);
+  console.log(md);
+  await writeFile(process.env.RESUMEN || 'resumen-precios.md', md);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+  if (dry) process.exit(0);
 
-const cuando = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'short' }).format(new Date());
-const r = comparar(rows, [...publicados.values()]);
-const md = resumen(r, cuando);
-console.log(md);
-await writeFile(process.env.RESUMEN || 'resumen-precios.md', md);
-if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n');
-
-const hayCambios = r.cambios.length + r.ausentes.length > 0;
-if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `cambios=${hayCambios ? 'si' : 'no'}\nfecha=${cuando.slice(0, 10)}\n`);
-if (!hayCambios || dry) process.exit(0);
-
-const nums = (await readdir('db/migrations')).map(f => parseInt(f, 10)).filter(Number.isFinite);
-const n = String(Math.max(0, ...nums) + 1).padStart(3, '0');
-const file = `db/migrations/${n}_precios_falabella_${cuando.slice(0, 10).replace(/-/g, '')}.sql`;
-await writeFile(file, sqlCambios(r, cuando));
-console.log('Migración escrita:', file);
+  await c.query('BEGIN');
+  await c.query(sqlCambios(aplicar, cuando)); // también actualiza la fecha de la última revisión
+  for (const x of ok) await c.query(
+    'INSERT INTO precios_log (product_id, modelo, oferta, pi_antes, pi, pc_antes, pc) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+    [x.id, x.modelo, x.oferta, x.antes[0] ?? null, x.ahora[0], x.antes[1] ?? null, x.ahora[1]]);
+  for (const a of r.ausentes) await c.query(
+    "INSERT INTO precios_log (product_id, modelo, oferta, pi_antes, pi, pc_antes, pc) SELECT id, modelo, 'Falabella', NULL, NULL, NULL, NULL FROM products WHERE id = $1", [a.id]);
+  await c.query('COMMIT');
+  console.log(`Aplicado: ${ok.length} cambios de precio, ${r.ausentes.length} sin publicar, ${dudosos.length} dudosos sin aplicar.`);
+} catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { await c.end(); }

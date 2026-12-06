@@ -1,22 +1,23 @@
 name: precios-falabella
 
-# Cada mañana revisa los precios de los productos Hisense en falabella.com.
-# Si cambiaron, abre (o actualiza) un pull request con la migración: nada se aplica sin aprobación.
+# Tres veces al día lee los precios de los productos Hisense en falabella.com y los actualiza en la app.
+# Los cambios de más del 50 % no se aplican (posible error de lectura) y quedan en el resumen de la ejecución.
 on:
   schedule:
-    - cron: "17 10 * * *"   # 07:17 en Chile (verano, UTC-3); 06:17 en invierno
-  pull_request:              # si cambia el script, se prueba en modo revisión (sin pull request)
+    - cron: "17 10 * * *"   # 07:17 en Chile (verano, UTC-3)
+    - cron: "17 15 * * *"   # 12:17
+    - cron: "17 20 * * *"   # 17:17
+  pull_request:              # si cambia el script, se prueba sin aplicar nada
     paths: ["scripts/falabella-*", ".github/workflows/precios-falabella.yml"]
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Solo revisar y mostrar el resumen (sin pull request)"
+        description: "Solo revisar y mostrar el resumen (sin aplicar)"
         type: boolean
-        default: true
+        default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency: precios-falabella
 
@@ -32,25 +33,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci || npm install
-      - name: Revisar precios en Falabella
-        id: rev
+      - name: Revisar y actualizar precios
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           RESUMEN: ${{ runner.temp }}/resumen.md
         run: node scripts/falabella-precios.mjs ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)) && '--dry-run' || '' }}
-      - name: Abrir o actualizar el pull request
-        if: steps.rev.outputs.cambios == 'si' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          FECHA: ${{ steps.rev.outputs.fecha }}
-        run: |
-          git config user.name "revision-precios[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B precios/falabella-auto
-          git add db/migrations
-          git commit -m "chore: precios de falabella.com al $FECHA"
-          git push -f origin precios/falabella-auto
-          title="Precios de Falabella al $FECHA"
-          pr=$(gh pr list --head precios/falabella-auto --state open --json number --jq '.[0].number')
-          if [ -n "$pr" ]; then gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/resumen.md"
-          else gh pr create --base main --head precios/falabella-auto --title "$title" --body-file "$RUNNER_TEMP/resumen.md"; fi
