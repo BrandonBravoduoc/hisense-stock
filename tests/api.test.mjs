@@ -30,7 +30,7 @@ test('flujo completo de la API', { skip }, async () => {
   const stock0 = r.body.state.products.find(p => p.id === pid).stock;
 
   const sid = randomUUID();
-  const sale = { id: randomUUID(), type: 'sale.create', sale: { id: sid, fecha: '2026-12-05', product_id: pid, q: 2, p: 149990, cup: true, tipo: 'Boleta', vend: 'Nicolas' } };
+  const sale = { id: randomUUID(), type: 'sale.create', sale: { id: sid, fecha: '2026-12-05', product_id: pid, q: 2, p: 149990, cup: true, tipo: 'Boleta', vend: 'Nicole' } };
   r = await call(ops, 'POST', { ops: [sale, sale] }, token);              // enviada dos veces: no se duplica
   let st = r.body.state, s = st.sales.filter(v => v.id === sid);
   assert.equal(s.length, 1);
