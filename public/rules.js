@@ -27,6 +27,9 @@ export function dedFor(tipo, q, stock) {
   return tipo === 'Boleta' ? Math.max(0, Math.min(q, stock)) : 0;
 }
 
+/** Meta con fecha de corte: además de la meta del mes, se sigue cuánto se lleva hasta este día (aparte de la meta mensual). */
+export const CORTES = { '2026-12': 23 };
+
 export const daysIn = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 
 /**
@@ -34,9 +37,10 @@ export const daysIn = ym => { const [y, m] = ym.split('-').map(Number); return n
  * La meta se reparte en partes iguales; al cerrar una semana, lo que sobró o faltó
  * se reparte entre las semanas que quedan. Las semanas futuras comparten la meta de la semana actual.
  * sales: [{f:'YYYY-MM-DD', tot, q}] del mes · today: 'YYYY-MM-DD'
+ * last: último día que cuenta (por defecto, fin de mes). Sirve para la meta con fecha de corte.
  */
-export function weeksOf(ym, sales, meta, today) {
-  const n = daysIn(ym), [y, m] = ym.split('-').map(Number), W = [];
+export function weeksOf(ym, sales, meta, today, last) {
+  const n = Math.min(last || daysIn(ym), daysIn(ym)), [y, m] = ym.split('-').map(Number), W = [];
   let cur = null;
   for (let d = 1; d <= n; d++) {
     const dow = new Date(y, m - 1, d).getDay();
@@ -44,7 +48,7 @@ export function weeksOf(ym, sales, meta, today) {
     cur.b = d;
   }
   const N = W.length, cm = today.slice(0, 7), td = cm === ym ? +today.slice(8) : 0;
-  const ci = ym < cm ? N : ym > cm ? 0 : W.findIndex(w => td >= w.a && td <= w.b);
+  const ci = ym < cm || td > n ? N : ym > cm ? 0 : W.findIndex(w => td >= w.a && td <= w.b);
   const R = W.map((w, i) => {
     const inW = sales.filter(v => { const d = +v.f.slice(8); return v.f.slice(0, 7) === ym && d >= w.a && d <= w.b; });
     return { i: i + 1, a: w.a, b: w.b, tot: inW.reduce((s, v) => s + v.tot, 0), q: inW.reduce((s, v) => s + v.q, 0), now: i === ci && ym === cm, past: i < ci };

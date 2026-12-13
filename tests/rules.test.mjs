@@ -55,3 +55,16 @@ test('descuento CMR: solo si se marca y el modelo tiene precio CMR menor; el cup
   const k = saleCalc({ q: 1, p: 349990, cmr: true, pc: 344990, cup: true });
   assert.deepEqual([k.dcmr, k.du, k.tot], [5000, 34499, 344990 - 34499]);
 });
+
+test('meta con fecha de corte: semanas hasta el 23 de diciembre', () => {
+  const sales = [{ f: '2026-12-03', tot: 1000000, q: 1 }, { f: '2026-12-10', tot: 2000000, q: 2 }, { f: '2026-12-24', tot: 9000000, q: 9 }];
+  const w = weeksOf('2026-12', sales, 8000000, '2026-12-13', 23);
+  assert.deepEqual(w.map(x => [x.a, x.b]), [[1, 6], [7, 13], [14, 20], [21, 23]]);
+  assert.equal(w.reduce((s, x) => s + x.tot, 0), 3000000); // la venta del 24 no cuenta
+  assert.equal(w[0].g, 2000000);                            // 8 M / 4 semanas
+  assert.equal(w[1].now, true);
+  assert.equal(w[1].g, 7000000 / 3);                        // arrastre: faltan 7 M en 3 semanas
+  const desp = weeksOf('2026-12', sales, 8000000, '2026-12-28', 23);
+  assert.ok(desp.every(x => x.past && !x.now));              // pasado el corte, todas cerradas
+  assert.deepEqual(weeksOf('2026-12', sales, 8000000, '2026-12-13').map(x => x.b).at(-1), 31); // la meta mensual no cambia
+});
