@@ -298,6 +298,7 @@ body:has(#v-ventas:not([hidden])) .sum b{font-size:clamp(21px,3.4vw,32px);white-
 <h2 style="margin-top:20px">Meta semanal</h2>
 <p class="sub">La meta del mes se reparte en partes iguales entre las semanas. Si una semana vende más o menos, lo que sobra o falta se reparte entre las semanas que quedan.</p>
 <div class="wk" id="weeks"></div>
+<div id="cortep"></div>
 </div>
 
 <details class="pnl dd" id="wsd"><summary><span><h2>Ventas por semana</h2><span class="sub" id="wssum"></span></span><span class="chev" aria-hidden="true"></span></summary><p class="sub">Cada semana muestra sus ventas agrupadas por día, con la fecha de cada venta. Usa el selector de mes de arriba para ver otro mes.</p><div id="wsl"></div></details>
@@ -412,7 +413,7 @@ const sumT=a=>a.reduce((x,v)=>x+v.tot,0),sumQ=a=>a.reduce((x,v)=>x+v.q,0);
 const TIPOS=[['Kiosco','Internet (página)'],['Boleta','Venta directa en caja'],['F12','Despacho, pasa por caja']];
 const VEND=['Brandon','Barbara','Nicolas','Nicole'];
 const CUP=.1,CUPMAX=50000;
-function weeksOf(ym){return R.weeksOf(ym,salesOf(ym),S.metas[ym]||0,today()).map(w=>({...w,lab:w.a+'–'+w.b+' '+MESC[+ym.slice(5)-1]}))}
+function weeksOf(ym,last){return R.weeksOf(ym,salesOf(ym),S.metas[ym]||0,today(),last).map(w=>({...w,lab:w.a+'–'+w.b+' '+MESC[+ym.slice(5)-1]}))}
 function months(){const s=new Set([today().slice(0,7),...S.sales.map(v=>v.f.slice(0,7)),...Object.keys(S.metas)]);return[...s].sort().reverse()}
 
 function card(it){const e=est(it),b=byId(saved,it.id),ch=!b||b.stock!==it.stock,dv=it.dev||0;
@@ -463,6 +464,16 @@ function renderVentas(){
   ${meta?`<p class="sub" style="margin:6px 0 0">${pc>=100?'Meta cumplida, '+money(T-meta)+' sobre la meta.':Math.round(pc)+'% de la meta. Faltan '+money(meta-T)+'.'}</p>`:'<p class="sub" style="margin:6px 0 0">Escribe la meta mensual cuando la entreguen y presiona Guardar.</p>'}`;
  $('weeks').innerHTML=weeksOf(sel).map(w=>{const p=w.g?w.tot/w.g*100:0;return `<div class="wkr ${w.now?'now':''}"><div class="l">Semana ${w.i}<span>${w.lab}</span></div>
   <div class="r"><b>${money(w.tot)}</b>${w.g?`meta ${money(w.g)} · ${Math.round(p)}%`:`${w.q} u. · sin meta`}</div></div>`}).join('');
+ {const cd=R.CORTES[sel];  // meta con fecha de corte: aparte de la meta mensual
+  if(!cd){$('cortep').innerHTML=''}else{
+  const W=weeksOf(sel,cd),Tc=W.reduce((s,w)=>s+w.tot,0),Qc=W.reduce((s,w)=>s+w.q,0),pcc=meta?Tc/meta*100:0,lab=cd+' de '+ymLabel(sel).split(' ')[0].toLowerCase();
+  const dl=sel===cm?Math.max(0,cd-+td.slice(8)+1):sel>cm?cd:0;
+  $('cortep').innerHTML=`<h2 style="margin-top:20px">Meta al ${esc(lab)}</h2>
+  <p class="sub">Aparte de la meta mensual: la misma meta del mes, pero cumplida hasta el ${esc(lab)}. Cuenta las ventas del 1 al ${cd} y reparte la meta entre esas semanas, con el mismo arrastre de lo que sobra o falta.</p>
+  ${meta?`<div class="big2">${money(Tc)} <span class="sub" style="font-size:16px;font-weight:400">al ${esc(lab)} · ${Qc} u. de ${money(meta)}</span></div>
+  <p class="sub" style="margin:6px 0 10px">${pcc>=100?'Meta cumplida, '+money(Tc-meta)+' sobre la meta.':Math.round(pcc)+'% de la meta. Faltan '+money(meta-Tc)+(dl?' · quedan '+dl+(dl===1?' día':' días')+' (incluye hoy)':' · plazo terminado')+'.'}</p>`:'<p class="sub">Define la meta del mes para ver el avance al corte.</p>'}
+  <div class="wk">${W.map(w=>{const p=w.g?w.tot/w.g*100:0;return `<div class="wkr ${w.now?'now':''}"><div class="l">Semana ${w.i}<span>${w.lab}</span></div>
+  <div class="r"><b>${money(w.tot)}</b>${w.g?`meta ${money(w.g)} · ${Math.round(p)}%`:`${w.q} u. · sin meta`}</div></div>`}).join('')}</div>`}}
  {const t=today(),ds=S.sales.filter(v=>v.f===t); // más reciente primero; solo las ventas de hoy; semana y mes ya tienen su apartado
   $('hsum').textContent=ds.length?`${ds.length} ${ds.length===1?'venta':'ventas'} hoy · ${money(sumT(ds))}`:'Sin ventas hoy';
   $('det').innerHTML=ds.length?hTable(ds):'<p class="sub" style="padding:8px">Aún no hay ventas hoy.</p>'}
