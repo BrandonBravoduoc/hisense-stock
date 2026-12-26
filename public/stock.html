@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock · Stock y ventas Hisense</title>
+<meta name="theme-color" content="#007f7b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="hd"><div class="wrap">
+<div class="hd-top"><div><div class="k">Hisense · Tienda</div><h1>Stock</h1></div>
+<div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
+<nav class="seg" aria-label="Stock"><a href="/stock.html" aria-current="page">Inventario</a><a href="/precios.html">Precios</a></nav>
+<div class="stats s4" id="hstats"></div>
+<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Buscar modelo o código" aria-label="Buscar modelo o código"></label>
+<div id="note"></div>
+</div></header>
+<main class="wrap">
+<div class="seg2" role="group" aria-label="Dónde se vende"><button type="button" class="cnl" data-c="tienda" aria-pressed="true">Tienda</button><button type="button" class="cnl" data-c="internet" aria-pressed="false">Internet</button></div>
+<div class="chips" role="group" aria-label="Filtrar">
+<button class="chip" data-f="all" aria-pressed="true">Todos</button>
+<button class="chip" data-f="lo" aria-pressed="false">A reponer</button>
+<button class="chip" data-f="no" aria-pressed="false">Sin stock</button>
+<button class="chip" data-f="dev" aria-pressed="false">En devolución</button>
+<button class="chip" data-f="Mini LED" aria-pressed="false">Mini LED</button>
+<button class="chip" data-f="QLED" aria-pressed="false">QLED</button>
+<button class="chip" data-f="LED" aria-pressed="false">LED</button>
+<button class="chip" data-f="audio" aria-pressed="false">Barras de sonido</button>
+<button class="chip" data-f="proy" aria-pressed="false">Proyectores</button>
+</div>
+<div id="list"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="csv" type="button">Copiar stock como CSV</button><span class="sub" id="csvmsg"></span></div>
+</main>
+<div class="savebar" id="save" hidden><b id="pend"></b><button class="btn" id="disc" type="button">Descartar</button><button class="btn pri" id="go" type="button">Guardar</button><input class="inp" id="mnote" placeholder="Nota del movimiento (opcional)" aria-label="Nota del movimiento"></div>
+<script type="module" src="/js/stock.js"></script>
+</body>
+</html>

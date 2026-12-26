@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metas · Stock y ventas Hisense</title>
+<meta name="theme-color" content="#007f7b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="hd"><div class="wrap">
+<div class="hd-top"><div><div class="k" id="fecha"></div><h1>Metas</h1></div>
+<div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
+<select class="mi" id="mes" aria-label="Mes" style="align-self:flex-start"></select>
+<div id="hsum"></div>
+<div id="note"></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<script type="module" src="/js/metas.js"></script>
+</body>
+</html>

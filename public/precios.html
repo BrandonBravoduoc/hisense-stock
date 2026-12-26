@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Precios · Stock y ventas Hisense</title>
+<meta name="theme-color" content="#007f7b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="hd"><div class="wrap">
+<div class="hd-top"><div><div class="k">Hisense · Tienda</div><h1>Stock</h1></div>
+<div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
+<nav class="seg" aria-label="Stock"><a href="/stock.html">Inventario</a><a href="/precios.html" aria-current="page">Precios</a></nav>
+<label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Filtrar modelos" aria-label="Filtrar modelos"></label>
+<div id="note"></div>
+</div></header>
+<main class="wrap">
+<p class="sub" style="margin:0 4px 10px" id="psub"></p>
+<div class="card" style="padding:0;overflow:hidden" id="prices"></div>
+</main>
+<div class="savebar" id="save" hidden><b id="pend"></b><button class="btn" id="disc" type="button">Deshacer</button><button class="btn pri" id="go" type="button">Guardar</button></div>
+<script type="module" src="/js/precios.js"></script>
+</body>
+</html>

@@ -23,6 +23,7 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Nicole;
 - 4 usuarios con los mismos permisos; sin administrador en el piloto.
 - Acceso por PIN de tienda ahora; correo en el Sprint 1.
 - Cada producto guarda código corto (internet) y código largo (caja); se busca por ambos.
+- Interfaz (26 dic 2026): una página por función con barra inferior (Inicio, Stock, Vender, Historial, Metas); Stock tiene Inventario y Precios; tema claro/oscuro guardado en `sh-theme`; aviso al salir con cambios sin guardar.
 - Sincronización sin consultas periódicas: al abrir la app, al volver a ella (si pasaron 2 min), al empezar una venta, tras cada cambio y al tocar el indicador.
 - Sin internet: cola de operaciones idempotentes (UUID) en el celular; stock por deltas.
 - Presupuesto $0; sin datos personales; sin pagos; sin migrar ventas del artefacto. Se precarga el catálogo (39 productos con los 3 proyectores láser de la migración 010, categoría `proy`; antes 36 desde la migración 007: modelos vendidos por Falabella o por la tienda oficial Hisense en falabella.com) con fichas, códigos y precios. Precios internet/CMR de falabella.com: oferta principal en `precio_internet`/`precio_cmr`, oferta de la tienda Hisense en `ficha.h` (sku, pid, pi, pc); los enlaces usan el product id (`pid`), que en vendedores externos es distinto del SKU.
@@ -43,7 +44,8 @@ Web app sencilla (PWA) para que 4 vendedores (Brandon, Barbara, Nicolas, Nicole;
 
 ## Estructura
 
-- `public/index.html` app · `public/rules.js` reglas compartidas · `public/sw.js` offline
+- Páginas separadas por función (estilo B: encabezado turquesa, barra inferior oscura flotante, modo claro/oscuro con botón): `public/index.html` Inicio · `stock.html` Inventario · `precios.html` lista de precios tienda (internet/CMR solo lectura, vienen de Falabella) · `vender.html` registrar venta · `historial.html` Hoy/Semanas/Meses con anular · `metas.html` meta mensual, semanal y con fecha de corte
+- `public/js/core.js` estado, cola sin conexión, sincronización, ingreso con PIN, barra inferior y tema (lo usan todas las páginas) · `public/js/<página>.js` · `public/css/app.css` · `public/rules.js` reglas compartidas · `public/sw.js` offline (precachea todas las páginas)
 - `api/_lib.js` conexión, token y estado · `api/ops.js` operaciones idempotentes
 - `db/migrations/*.sql` + `db/migrate.mjs`
 - `tests/rules.test.mjs`, `tests/api.test.mjs` (requiere `TEST_DATABASE_URL`)
