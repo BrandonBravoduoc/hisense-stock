@@ -41,11 +41,13 @@ function draw() {
     $('main').innerHTML = `<div class="card"><table class="mt"><thead><tr><th>Mes</th><th class="n">Unid.</th><th class="n">Ventas</th><th class="n">Meta</th><th class="n">%</th></tr></thead><tbody>${ms.map(m => { const a = salesOf(m), t = sumT(a), g = C.S.metas[m] || 0; return `<tr><td>${m === cm ? '<b>' + ymLabel(m) + '</b>' : ymLabel(m)}</td><td class="n">${sumQ(a)}</td><td class="n"><b>${money(t)}</b></td><td class="n">${g ? money(g) : '—'}</td><td class="n">${g ? Math.round(t / g * 100) + ' %' : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
 }
-document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; store.set('sh-htab', tab); try { history.replaceState(null, '', '#' + tab); } catch (e) {} undoArm = null; C.render(); }));
-$('main').addEventListener('click', e => {
-  const b = e.target.closest('[data-undo]'); if (!b) return; const id = b.dataset.undo;
-  if (undoArm !== id) { undoArm = id; C.render(); return; }
-  undoArm = null; C.commit([{ id: uid(), type: 'sale.void', sale_id: id }]);
-});
-$('main').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.wk; if (!k) return; e.target.open ? wkOpen.add(k) : wkOpen.delete(k); }, true);
-C.boot('historial', draw);
+export function mount() {
+  document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; store.set('sh-htab', tab); try { history.replaceState(null, '', '#' + tab); } catch (e) {} undoArm = null; C.render(); }));
+  $('main').addEventListener('click', e => {
+    const b = e.target.closest('[data-undo]'); if (!b) return; const id = b.dataset.undo;
+    if (undoArm !== id) { undoArm = id; C.render(); return; }
+    undoArm = null; C.commit([{ id: uid(), type: 'sale.void', sale_id: id }]);
+  });
+  $('main').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.wk; if (!k) return; e.target.open ? wkOpen.add(k) : wkOpen.delete(k); }, true);
+  return draw;
+}

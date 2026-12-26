@@ -10,10 +10,12 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<div id="view" data-page="vender" data-module="/js/vender.js">
 <header class="hd"><div class="wrap">
 <div class="hd-top"><div><div class="k" id="fdate"></div><h1>Vender</h1></div>
 <div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
@@ -47,6 +49,7 @@
 </div>
 </form>
 </main>
-<script type="module" src="/js/vender.js"></script>
+</div>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>
