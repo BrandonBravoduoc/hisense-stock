@@ -41,7 +41,7 @@ export function groups(items) {
 // ── Estado: lo último del servidor + la cola local, y una copia de trabajo (S) para cambios sin guardar ──
 const KC = 'sh-cache', KQ = 'sh-queue', KT = 'sh-token';
 let server = ls.get(KC, null), queue = ls.get(KQ, []), token = ls.get(KT, '');
-let online = navigator.onLine, flushing = false, lastSync = null;
+let online = navigator.onLine, flushing = false, lastSync = ls.get('sh-last', 0) ? new Date(ls.get('sh-last', 0)) : null;
 export let lastErr = '';
 export let saved, S;
 
@@ -86,7 +86,11 @@ async function api(path, opt = {}) {
   if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.status = r.status; throw e; }
   return j;
 }
-function setServer(st) { const dr = genOps(''); server = st; ls.set(KC, st); rebuild(); S = clone(saved); dr.forEach(op => applyLocal(S, op)); lastSync = new Date(); render(); }
+function setServer(st) { const dr = genOps(''); server = st; ls.set(KC, st); rebuild(); S = clone(saved); dr.forEach(op => applyLocal(S, op)); lastSync = new Date(); ls.set('sh-last', +lastSync); render(); }
+/** Vuelve a leer lo guardado en el celular (otra página pudo registrar ventas o cambios mientras esta estaba precargada). */
+function reloadLocal() { const dr = genOps(''); server = ls.get(KC, null); queue = ls.get(KQ, []); token = ls.get(KT, ''); const t = ls.get('sh-last', 0); lastSync = t ? new Date(t) : null; rebuild(); S = clone(saved); dr.forEach(op => applyLocal(S, op)); render(); }
+/** Sincroniza al abrir solo si hay cambios por enviar o si pasó más de 1 minuto: así cambiar de página no espera al servidor. */
+const maybeFlush = () => { if (!token) return; if (queue.length || !lastSync || Date.now() - lastSync > 60000) flush(); };
 export async function flush() {
   if (flushing || !token) return; flushing = true; renderSync();
   try {
@@ -189,9 +193,13 @@ export function boot(page, draw) {
   // Sin consultas periódicas: se sincroniza al abrir, al volver a la app (si pasaron 2 min), tras cada cambio y al tocar el indicador.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (!lastSync || Date.now() - lastSync > 120000)) flush(); });
   addEventListener('beforeunload', e => { if (pending()) { e.preventDefault(); e.returnValue = ''; } });
-  addEventListener('pageshow', e => { if (e.persisted) { if (token) lg.classList.remove('on'); flush(); } });
+  addEventListener('pageshow', e => { if (e.persisted) { reloadLocal(); if (token) lg.classList.remove('on'); maybeFlush(); } });
+  addEventListener('storage', e => { if ([KC, KQ, KT].includes(e.key)) reloadLocal(); });
   if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; let rl = false; navigator.serviceWorker.register('/sw.js').then(r => r.update()).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !rl && !pending()) { rl = true; location.reload(); } }); }
 
   render();
-  if (!token) showLogin(); else flush();
+  const start = () => { if (!token) showLogin(); else { lg.classList.remove('on'); maybeFlush(); } };
+  // Página precargada (Speculation Rules): no consulta nada hasta que el usuario llega a ella, y entonces lee lo último guardado.
+  if (document.prerendering) document.addEventListener('prerenderingchange', () => { reloadLocal(); start(); }, { once: true });
+  else start();
 }

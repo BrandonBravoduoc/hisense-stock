@@ -1,3 +1,11 @@
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+/* Transición suave entre páginas (View Transitions entre documentos): la barra inferior y el encabezado quedan fijos y el contenido se funde. */
+@view-transition{navigation:auto}
+.nav{view-transition-name:nav}.hd{view-transition-name:hd}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+::view-transition-group(hd){animation-duration:.22s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+html{touch-action:manipulation;background:var(--bg)}
 /* Estilo B: encabezado turquesa Hisense, tarjetas blancas y barra inferior oscura flotante.
    Modo claro/oscuro con light-dark(): sigue al sistema salvo que el usuario elija uno (data-theme en <html>). */
 :root{color-scheme:light dark;
