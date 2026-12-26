@@ -32,11 +32,13 @@ function draw() {
    <div class="card"><div class="ch"><h2>Por vendedor en el mes</h2></div>${byV.map(([v, t]) => `<div class="sumr"><span>${esc(v)}</span><b class="num">${money(t)}</b></div>`).join('')}</div>`;
   if (keep !== null) { const n = $('meta'); n.value = keep; n.focus(); }
 }
-const setMeta = () => { const v = Math.max(0, Math.round(Number($('meta').value) || 0)); if (v) C.S.metas[sel] = v; else delete C.S.metas[sel]; };
-$('main').addEventListener('change', e => { if (e.target.id === 'meta') setMeta(); });
-$('main').addEventListener('click', e => {
-  if (e.target.id !== 'msave') return; setMeta(); const v = C.S.metas[sel] || 0;
-  C.commit(null); mok = true; mmsg = v ? `Meta de ${ymLabel(sel).toLowerCase()} guardada: ${money(v)}.` : `Meta de ${ymLabel(sel).toLowerCase()} borrada.`; C.render();
-});
-$('mes').addEventListener('change', e => { sel = e.target.value; mmsg = ''; C.render(); });
-C.boot('metas', draw);
+export function mount() {
+  const setMeta = () => { const v = Math.max(0, Math.round(Number($('meta').value) || 0)); if (v) C.S.metas[sel] = v; else delete C.S.metas[sel]; };
+  $('main').addEventListener('change', e => { if (e.target.id === 'meta') setMeta(); });
+  $('main').addEventListener('click', e => {
+    if (e.target.id !== 'msave') return; setMeta(); const v = C.S.metas[sel] || 0;
+    C.commit(null); mok = true; mmsg = v ? `Meta de ${ymLabel(sel).toLowerCase()} guardada: ${money(v)}.` : `Meta de ${ymLabel(sel).toLowerCase()} borrada.`; C.render();
+  });
+  $('mes').addEventListener('change', e => { sel = e.target.value; mmsg = ''; C.render(); });
+  return draw;
+}

@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<script type="speculationrules">{"prerender":[{"where":{"href_matches":["/","/*.html"]},"eagerness":"eager"}]}</script>
 <style>@view-transition{navigation:auto}</style>
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<div id="view" data-page="stock" data-module="/js/stock.js">
 <header class="hd"><div class="wrap">
 <div class="hd-top"><div><div class="k">Hisense · Tienda</div><h1>Stock</h1></div>
 <div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
@@ -41,6 +41,7 @@
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="csv" type="button">Copiar stock como CSV</button><span class="sub" id="csvmsg"></span></div>
 </main>
 <div class="savebar" id="save" hidden><b id="pend"></b><button class="btn" id="disc" type="button">Descartar</button><button class="btn pri" id="go" type="button">Guardar</button><input class="inp" id="mnote" placeholder="Nota del movimiento (opcional)" aria-label="Nota del movimiento"></div>
-<script type="module" src="/js/stock.js"></script>
+</div>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

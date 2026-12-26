@@ -1,5 +1,5 @@
 // Núcleo compartido por todas las páginas: datos, cola sin conexión, sincronización, ingreso con PIN,
-// barra inferior, modo claro/oscuro y utilidades. Cada página llama a boot(render) con su propia función de dibujo.
+// barra inferior, modo claro/oscuro y utilidades. Cada página exporta mount(), que conecta sus controles y devuelve su función de dibujo.
 import * as R from '../rules.js';
 export { R };
 
@@ -139,6 +139,7 @@ export const icon = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fi
 const NAV = [['inicio', 'Inicio', '/'], ['stock', 'Stock', '/stock.html'], ['vender', 'Vender', '/vender.html'], ['historial', 'Historial', '/historial.html'], ['metas', 'Metas', '/metas.html']];
 
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function toggleTheme() { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('sh-theme', t); } catch (e) {} paintTheme(); }
 function paintTheme() {
   const b = $('theme'); if (!b) return; const d = isDark();
   b.innerHTML = icon(d ? 'sun' : 'moon'); b.setAttribute('aria-label', d ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
@@ -153,17 +154,61 @@ function renderSync() {
 function showLogin() { $('login').classList.add('on'); setTimeout(() => $('pin').focus(), 50); }
 
 let pageRender = () => {};
+let leaveFns = [];
+/** Para limpiar temporizadores o escuchas globales de una página cuando se sale de ella. */
+export const onLeave = f => leaveFns.push(f);
 export function render() {
   pageRender();
   const n = $('note'); if (n) n.innerHTML = lastErr ? `<p class="msg">${esc(lastErr)}</p>` : '';
   renderSync();
 }
 
-/** Arranca la página: dibuja la barra inferior y el ingreso, conecta el tema y la sincronización. */
-export function boot(page, draw) {
-  pageRender = draw;
+// ── Navegación sin recargar: se reemplaza solo #view; la barra inferior y el resto quedan ──
+const ROUTES = { '/': '/', '/index.html': '/', '/stock.html': '/stock.html', '/precios.html': '/precios.html', '/vender.html': '/vender.html', '/historial.html': '/historial.html', '/metas.html': '/metas.html' };
+const PAGE_OF = { '/': 'inicio', '/stock.html': 'stock', '/precios.html': 'stock', '/vender.html': 'vender', '/historial.html': 'historial', '/metas.html': 'metas' };
+const views = new Map();
+async function loadView(path) {
+  if (views.has(path)) return views.get(path);
+  const p = (async () => {
+    const r = await fetch(path, { credentials: 'same-origin' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = new DOMParser().parseFromString(await r.text(), 'text/html'), v = d.getElementById('view');
+    if (!v) throw new Error('sin vista');
+    const o = { html: v.outerHTML, title: d.title, page: v.dataset.page, module: v.dataset.module };
+    o.mod = await import(o.module); return o;
+  })();
+  views.set(path, p); p.catch(() => views.delete(path));
+  return p;
+}
+function setNav(page) { document.querySelectorAll('.nav a').forEach(a => { const on = a.dataset.page === page; if (on) { a.setAttribute('aria-current', 'page'); a.removeAttribute('aria-label'); } else { a.removeAttribute('aria-current'); a.setAttribute('aria-label', a.dataset.label); } }); }
+function mountView(mod) {
+  leaveFns.forEach(f => { try { f(); } catch (e) {} }); leaveFns = [];
+  pageRender = mod.mount() || (() => {});
+  const th = $('theme'); if (th) th.addEventListener('click', toggleTheme);
+  const sy = $('sync'); if (sy) { sy.addEventListener('click', () => flush()); sy.title = 'Toca para actualizar'; }
+  paintTheme(); setNav($('view').dataset.page); render();
+}
+let navSeq = 0, curHref = location.href;
+/** Abre otra sección sin recargar: la vista nueva entra con una transición corta. */
+export async function go(href, push = true) {
+  const u = new URL(href, location.href), path = ROUTES[u.pathname]; if (!path) { location.href = href; return; }
+  if (push && path === ROUTES[location.pathname] && u.hash === location.hash) return;
+  if (pending() && !confirm('Tienes cambios sin guardar. ¿Salir sin guardarlos?')) { if (!push) history.pushState({}, '', curHref); return; }
+  const seq = ++navSeq; setNav(PAGE_OF[path]);
+  let v; try { v = await loadView(path); } catch (e) { location.href = href; return; }
+  if (seq !== navSeq) return;
+  const swap = () => {
+    S = clone(saved);
+    const cur = $('view'), tmp = document.createElement('div'); tmp.innerHTML = v.html; cur.replaceWith(tmp.firstElementChild);
+    document.title = v.title; if (push) history.pushState({}, '', u.pathname + u.search + u.hash); curHref = location.href;
+    window.scrollTo(0, 0); mountView(v.mod);
+  };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap); else swap();
+}
+
+/** Arranca la app una sola vez: barra inferior, ingreso, tema, sincronización y la vista de la página abierta. */
+export async function start() {
   const nav = document.createElement('nav'); nav.className = 'nav'; nav.setAttribute('aria-label', 'Secciones');
-  nav.innerHTML = NAV.map(([k, l, h]) => `<a href="${h}" ${k === page ? 'aria-current="page"' : `aria-label="${l}"`}>${icon(k)}<span>${l}</span></a>`).join('');
+  nav.innerHTML = NAV.map(([k, l, h]) => `<a href="${h}" data-page="${k}" data-label="${l}" aria-label="${l}">${icon(k)}<span>${l}</span></a>`).join('');
   document.body.appendChild(nav);
   const lg = document.createElement('div'); lg.className = 'ov'; lg.id = 'login';
   lg.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lt"><h2 id="lt">Stock y ventas Hisense</h2><p class="sub">Ingresa el PIN de la tienda.</p>
@@ -182,11 +227,13 @@ export function boot(page, draw) {
     b.disabled = false;
   });
   $('logout').addEventListener('click', () => { token = ''; ls.set(KT, ''); showLogin(); });
-  const th = $('theme');
-  if (th) th.addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('sh-theme', t); } catch (e) {} paintTheme(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintTheme);
-  paintTheme();
-  const sy = $('sync'); if (sy) { sy.addEventListener('click', () => flush()); sy.title = 'Toca para actualizar'; }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const u = new URL(a.href, location.href); if (u.origin !== location.origin || !ROUTES[u.pathname]) return;
+    e.preventDefault(); go(u.href);
+  });
+  addEventListener('popstate', () => go(location.href, false));
 
   addEventListener('online', () => { online = true; flush(); });
   addEventListener('offline', () => { online = false; renderSync(); });
@@ -197,9 +244,14 @@ export function boot(page, draw) {
   addEventListener('storage', e => { if ([KC, KQ, KT].includes(e.key)) reloadLocal(); });
   if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; let rl = false; navigator.serviceWorker.register('/sw.js').then(r => r.update()).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !rl && !pending()) { rl = true; location.reload(); } }); }
 
-  render();
-  const start = () => { if (!token) showLogin(); else { lg.classList.remove('on'); maybeFlush(); } };
+  const first = $('view'), mod = await import(first.dataset.module);
+  views.set(ROUTES[location.pathname] || '/', Promise.resolve({ html: first.outerHTML, title: document.title, page: first.dataset.page, module: first.dataset.module, mod }));
+  mountView(mod);
+  // Deja listas las demás secciones para que abrirlas sea inmediato.
+  const warm = () => [...new Set(Object.values(ROUTES))].forEach(p => loadView(p).catch(() => {}));
+  ('requestIdleCallback' in window) ? requestIdleCallback(warm, { timeout: 2000 }) : setTimeout(warm, 800);
+  const begin = () => { if (!token) showLogin(); else { lg.classList.remove('on'); maybeFlush(); } };
   // Página precargada (Speculation Rules): no consulta nada hasta que el usuario llega a ella, y entonces lee lo último guardado.
-  if (document.prerendering) document.addEventListener('prerenderingchange', () => { reloadLocal(); start(); }, { once: true });
-  else start();
+  if (document.prerendering) document.addEventListener('prerenderingchange', () => { reloadLocal(); begin(); }, { once: true });
+  else begin();
 }

@@ -1,9 +1,9 @@
 // Service worker: guarda la app para abrirla sin internet y para cambiar de página al instante. Nunca guarda respuestas de /api/.
 // Estrategia: responde con lo guardado (rápido) y en paralelo pide la versión nueva para la próxima vez.
 // Al publicar cambios grandes, sube CACHE para que todos los celulares tomen la versión nueva al abrir.
-const CACHE = 'stock-hisense-v4';
+const CACHE = 'stock-hisense-v5';
 const SHELL = ['/', '/index.html', '/stock.html', '/precios.html', '/vender.html', '/historial.html', '/metas.html',
-  '/css/app.css', '/js/core.js', '/js/inicio.js', '/js/stock.js', '/js/precios.js', '/js/vender.js', '/js/historial.js', '/js/metas.js',
+  '/css/app.css', '/js/app.js', '/js/core.js', '/js/inicio.js', '/js/stock.js', '/js/precios.js', '/js/vender.js', '/js/historial.js', '/js/metas.js',
   '/rules.js', '/fonts/inter.woff2', '/manifest.webmanifest', '/icon.svg', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
