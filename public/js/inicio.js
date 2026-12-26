@@ -2,6 +2,24 @@
 import { $, esc, money, pct, today, longDate, ymLabel, dLabel, salesOf, sumT, sumQ, weeksOf, disp, est, R } from './core.js';
 import * as C from './core.js';
 
+/** Escala de sobrecumplimiento sobre la meta mensual: 100 % (meta), 120 %, 130 % y 150 %. Se recalcula sola al cargar otra meta. */
+const NIVELES = [1, 1.2, 1.3, 1.5];
+function sobre(T, meta, dl, cm) {
+  if (!meta) return `<div class="card"><div class="ch"><h2>Sobrecumplimiento</h2></div><p class="sub" style="margin:0">Carga la meta del mes en Metas para ver la escala de 120 %, 130 % y 150 %.</p></div>`;
+  const r = T / meta, next = NIVELES.find(n => r < n);
+  // Barra en 4 tramos iguales (0–100, 100–120, 120–130, 130–150 %) para que cada nivel se lea bien aunque estén cerca.
+  const tramos = [0, ...NIVELES], seg = 100 / NIVELES.length;
+  let w = 100; for (let i = 0; i < NIVELES.length; i++) { if (r < tramos[i + 1]) { w = (i + (r - tramos[i]) / (tramos[i + 1] - tramos[i])) * seg; break; } }
+  const rows = NIVELES.map(n => { const obj = Math.round(meta * n), ok = T >= obj, falta = obj - T;
+    return `<div class="sct${ok ? ' done' : ''}${n === next ? ' next' : ''}"><span class="lv">${Math.round(n * 100)} %</span><span class="sub num">${n === 1 ? 'Meta ' : ''}${money(obj)}</span>
+     <span class="r">${ok ? '<b>Logrado</b>' : `<b>Faltan ${money(falta)}</b>${dl > 0 ? `<small>${money(Math.ceil(falta / dl))} por día</small>` : ''}`}</span></div>`; }).join('');
+  return `<div class="card"><div class="ch"><h2>Sobrecumplimiento</h2><b class="num" style="color:${r >= 1 ? 'var(--ok)' : 'var(--td)'}">${(r * 100).toFixed(1).replace('.', ',')} %</b></div>
+   <div class="sc-bar" role="img" aria-label="Cumplimiento ${Math.round(r * 100)} % de la meta, escala hasta 150 %"><i class="${r >= 1 ? 'ok' : ''}" style="width:${w}%"></i>
+    ${NIVELES.map((n, i) => `<span class="sc-mk${r >= n ? ' on' : ''}${i === NIVELES.length - 1 ? ' end' : ''}" style="left:calc(${(i + 1) * seg}% - 1px)"><span>${n === 1 ? 'Meta' : Math.round(n * 100) + ' %'}</span></span>`).join('')}</div>
+   ${rows}
+   <p class="sub" style="margin:8px 0 0">${next ? `Próximo nivel: ${Math.round(next * 100)} % · quedan ${dl} ${dl === 1 ? 'día' : 'días'} del mes (incluye hoy).` : '¡Superaste el 150 % de la meta!'}</p></div>`;
+}
+
 function draw() {
   const st = C.S, td = today(), cm = td.slice(0, 7), hoy = st.sales.filter(v => v.f === td), mes = salesOf(cm), meta = st.metas[cm] || 0;
   const T = sumT(mes), cw = weeksOf(cm).find(w => w.now);
@@ -25,6 +43,7 @@ function draw() {
     <div class="prog"><i class="${p >= 100 ? 'ok' : ''}" style="width:${p}%"></i></div>
     <div class="ch" style="margin:8px 0 0"><b class="num" style="color:var(--td)">${meta ? pct(T, meta) : '—'}</b><span class="sub">${meta ? (T >= meta ? 'Meta cumplida' : 'Faltan ' + money(meta - T) + ' · ' + dl + (dl === 1 ? ' día' : ' días')) : 'Carga la meta en Metas'}</span></div>
    </a>
+   ${sobre(T, meta, dl, cm)}
    ${corte}
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
     <div class="card" style="margin:0 0 12px"><span class="sub">Esta semana</span><div style="font-size:18px;font-weight:800" class="num">${money(cw ? cw.tot : 0)}</div><span class="sub">${cw && cw.g ? 'meta ' + money(cw.g) + ' · ' + Math.round(cw.tot / cw.g * 100) + ' %' : 'sin meta'}</span></div>

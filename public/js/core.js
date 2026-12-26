@@ -133,17 +133,20 @@ const IC = {
   metas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  flower: '<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C10 6 10.5 3 12 3s2 3 0 6.5M14.5 12c3.5-2 6.5-1.5 6.5 0s-3 2-6.5 0M12 14.5c2 3.5 1.5 6.5 0 6.5s-2-3 0-6.5M9.5 12C6 14 3 13.5 3 12s3-2 6.5 0"/>'
 };
 export const icon = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${IC[k]}</svg>`;
 const NAV = [['inicio', 'Inicio', '/'], ['stock', 'Stock', '/stock.html'], ['vender', 'Vender', '/vender.html'], ['historial', 'Historial', '/historial.html'], ['metas', 'Metas', '/metas.html']];
 
-const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
-function toggleTheme() { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('sh-theme', t); } catch (e) {} paintTheme(); }
+// Temas: claro → oscuro → rosado (de prueba) → claro. Sin elección guardada sigue al sistema (claro u oscuro).
+const THEMES = { light: { next: 'dark', icon: 'moon', label: 'Cambiar a modo oscuro', color: '#007f7b' }, dark: { next: 'pink', icon: 'flower', label: 'Cambiar a modo rosado', color: '#0a4f4c' }, pink: { next: 'light', icon: 'sun', label: 'Cambiar a modo claro', color: '#c2185b' } };
+const curTheme = () => { const t = document.documentElement.dataset.theme; return THEMES[t] ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
+function toggleTheme() { const t = THEMES[curTheme()].next; document.documentElement.dataset.theme = t; try { localStorage.setItem('sh-theme', t); } catch (e) {} paintTheme(); }
 function paintTheme() {
-  const b = $('theme'); if (!b) return; const d = isDark();
-  b.innerHTML = icon(d ? 'sun' : 'moon'); b.setAttribute('aria-label', d ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#0a4f4c' : '#007f7b';
+  const b = $('theme'); if (!b) return; const th = THEMES[curTheme()];
+  b.innerHTML = icon(th.icon); b.setAttribute('aria-label', th.label); b.title = th.label;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th.color;
 }
 function renderSync() {
   const el = $('sync'); if (!el) return; const n = queue.length;

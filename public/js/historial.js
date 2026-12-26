@@ -38,7 +38,10 @@ function draw() {
   } else {
     const ms = months(), cm = td.slice(0, 7);
     $('hsum').innerHTML = `<div><div class="lab">Cada mes se cuenta por separado; los meses no se suman entre sí.</div></div>`;
-    $('main').innerHTML = `<div class="card"><table class="mt"><thead><tr><th>Mes</th><th class="n">Unid.</th><th class="n">Ventas</th><th class="n">Meta</th><th class="n">%</th></tr></thead><tbody>${ms.map(m => { const a = salesOf(m), t = sumT(a), g = C.S.metas[m] || 0; return `<tr><td>${m === cm ? '<b>' + ymLabel(m) + '</b>' : ymLabel(m)}</td><td class="n">${sumQ(a)}</td><td class="n"><b>${money(t)}</b></td><td class="n">${g ? money(g) : '—'}</td><td class="n">${g ? Math.round(t / g * 100) + ' %' : '—'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    $('main').innerHTML = `<div class="card">${ms.map(m => { const a = salesOf(m), t = sumT(a), g = C.S.metas[m] || 0, p = g ? Math.round(t / g * 100) : 0;
+      return `<div class="mrw"><div class="mrw-t"><b>${esc(ymLabel(m))}</b>${m === cm ? ' <span class="pill p-Boleta">Actual</span>' : ''}<div class="sub">${sumQ(a)} u. · ${a.length} ${a.length === 1 ? 'venta' : 'ventas'}</div></div>
+       <div class="mrw-v"><b class="num">${money(t)}</b><div class="sub num">${g ? 'meta ' + money(g) : 'sin meta'}</div></div>
+       ${g ? `<div class="mrw-p"><div class="prog"><i class="${p >= 100 ? 'ok' : ''}" style="width:${Math.min(100, p)}%"></i></div><b class="num ${p >= 100 ? 'okc' : ''}">${p} %</b></div>` : ''}</div>`; }).join('')}</div>`;
   }
 }
 export function mount() {
