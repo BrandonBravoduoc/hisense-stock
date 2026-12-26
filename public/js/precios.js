@@ -17,9 +17,11 @@ function draw() {
      <label class="pin"><span>$</span><input type="number" min="0" inputmode="numeric" data-pr="${esc(it.id)}" value="${it.precio || ''}" placeholder="—" aria-label="Precio tienda de ${esc(it.modelo)}"></label></div>`;
   }).join('')).join('') : '<div class="empty">Ningún modelo coincide.</div>';
 }
-$('prices').addEventListener('change', e => { const id = e.target.dataset.pr; if (!id) return; byId(C.S, id).precio = Math.max(0, Math.round(Number(e.target.value) || 0)); e.target.blur(); C.render(); });
-$('prices').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.pr) { e.preventDefault(); const ins = [...$('prices').querySelectorAll('input')], i = ins.indexOf(e.target); e.target.dispatchEvent(new Event('change', { bubbles: true })); const nx = $('prices').querySelectorAll('input')[i + 1]; if (nx) nx.focus(); } });
-$('q').addEventListener('input', () => C.render());
-$('disc').addEventListener('click', () => C.discard());
-$('go').addEventListener('click', () => C.commit(null, 'Cambio de precios'));
-C.boot('stock', draw);
+export function mount() {
+  $('prices').addEventListener('change', e => { const id = e.target.dataset.pr; if (!id) return; byId(C.S, id).precio = Math.max(0, Math.round(Number(e.target.value) || 0)); e.target.blur(); C.render(); });
+  $('prices').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.pr) { e.preventDefault(); const ins = [...$('prices').querySelectorAll('input')], i = ins.indexOf(e.target); e.target.dispatchEvent(new Event('change', { bubbles: true })); const nx = $('prices').querySelectorAll('input')[i + 1]; if (nx) nx.focus(); } });
+  $('q').addEventListener('input', () => C.render());
+  $('disc').addEventListener('click', () => C.discard());
+  $('go').addEventListener('click', () => C.commit(null, 'Cambio de precios'));
+  return draw;
+}

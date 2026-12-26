@@ -55,26 +55,28 @@ function draw() {
 
 const setStock = (id, v) => { const it = byId(C.S, id); it.stock = Math.max(it.dev || 0, Math.floor(Number(v) || 0)); C.render(); };
 const setDev = (id, v) => { const it = byId(C.S, id), n = Math.min(it.stock, Math.max(0, Math.floor(Number(v) || 0))); if (n) it.dev = n; else delete it.dev; C.render(); };
-$('list').addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('.it'), id = card.dataset.id, it = byId(C.S, id), a = b.dataset.a;
-  if (a === 'inc') setStock(id, it.stock + 1); else if (a === 'dec') setStock(id, it.stock - 1);
-  else if (a === 'dinc') setDev(id, (it.dev || 0) + 1); else if (a === 'ddec') setDev(id, (it.dev || 0) - 1);
-  else if (a === 'ficha') { open.has(id) ? open.delete(id) : open.add(id); C.render(); }
-  else if (a === 'codes') {
-    const cc = card.querySelector('[data-cc=c]').value.trim(), lEl = card.querySelector('[data-cc=l]'), cl = lEl ? lEl.value.trim() : '', er = card.querySelector('.cerr');
-    if (cl && !R.eanNorm(cl)) { er.textContent = 'El código largo debe tener 13 dígitos y un dígito verificador correcto. Revísalo en la caja del televisor.'; er.hidden = false; return; }
-    C.commit([{ id: uid(), type: 'product.codes', product_id: id, cod_corto: cc, cod_largo: cl }]);
-  }
-});
-$('list').addEventListener('change', e => { const a = e.target.dataset.a; if (!a) return; const id = e.target.closest('.it').dataset.id; if (a === 'stk') setStock(id, e.target.value); else if (a === 'dstk') setDev(id, e.target.value); });
-document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { f = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); C.render(); }));
-document.querySelectorAll('.cnl').forEach(b => { b.setAttribute('aria-pressed', b.dataset.c === canal); b.addEventListener('click', () => { canal = b.dataset.c; store.set('sh-canal', canal); document.querySelectorAll('.cnl').forEach(x => x.setAttribute('aria-pressed', x === b)); C.render(); }); });
-$('q').addEventListener('input', () => C.render());
-$('disc').addEventListener('click', () => C.discard());
-$('go').addEventListener('click', () => { C.commit(null, $('mnote').value.trim()); $('mnote').value = ''; });
-$('csv').addEventListener('click', async () => {
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const rows = [['Modelo', 'Código', 'Código largo', 'Stock total', 'Disponible', 'En devolución', 'Estado', 'Ficha'], ...C.S.items.map(it => [it.modelo, it.codigo, it.ean || '', it.stock, disp(it), it.dev || 0, ESTX[est(it)], FOf(it).slice(1).filter(x => x[1] !== 'nota').map(x => x[0] + ': ' + (x[1] === 'precio' ? (it.precio ? money(it.precio) : '—') : (it[x[1]] || '—'))).join(' | ')])];
-  try { await navigator.clipboard.writeText(rows.map(r => r.map(q).join(',')).join('\n')); $('csvmsg').textContent = 'Copiado. Pégalo en Excel o Google Sheets.'; } catch (e) { $('csvmsg').textContent = 'No se pudo copiar en este visor.'; }
-});
-C.boot('stock', draw);
+export function mount() {
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const card = b.closest('.it'), id = card.dataset.id, it = byId(C.S, id), a = b.dataset.a;
+    if (a === 'inc') setStock(id, it.stock + 1); else if (a === 'dec') setStock(id, it.stock - 1);
+    else if (a === 'dinc') setDev(id, (it.dev || 0) + 1); else if (a === 'ddec') setDev(id, (it.dev || 0) - 1);
+    else if (a === 'ficha') { open.has(id) ? open.delete(id) : open.add(id); C.render(); }
+    else if (a === 'codes') {
+      const cc = card.querySelector('[data-cc=c]').value.trim(), lEl = card.querySelector('[data-cc=l]'), cl = lEl ? lEl.value.trim() : '', er = card.querySelector('.cerr');
+      if (cl && !R.eanNorm(cl)) { er.textContent = 'El código largo debe tener 13 dígitos y un dígito verificador correcto. Revísalo en la caja del televisor.'; er.hidden = false; return; }
+      C.commit([{ id: uid(), type: 'product.codes', product_id: id, cod_corto: cc, cod_largo: cl }]);
+    }
+  });
+  $('list').addEventListener('change', e => { const a = e.target.dataset.a; if (!a) return; const id = e.target.closest('.it').dataset.id; if (a === 'stk') setStock(id, e.target.value); else if (a === 'dstk') setDev(id, e.target.value); });
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { f = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); C.render(); }));
+  document.querySelectorAll('.cnl').forEach(b => { b.setAttribute('aria-pressed', b.dataset.c === canal); b.addEventListener('click', () => { canal = b.dataset.c; store.set('sh-canal', canal); document.querySelectorAll('.cnl').forEach(x => x.setAttribute('aria-pressed', x === b)); C.render(); }); });
+  $('q').addEventListener('input', () => C.render());
+  $('disc').addEventListener('click', () => C.discard());
+  $('go').addEventListener('click', () => { C.commit(null, $('mnote').value.trim()); $('mnote').value = ''; });
+  $('csv').addEventListener('click', async () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const rows = [['Modelo', 'Código', 'Código largo', 'Stock total', 'Disponible', 'En devolución', 'Estado', 'Ficha'], ...C.S.items.map(it => [it.modelo, it.codigo, it.ean || '', it.stock, disp(it), it.dev || 0, ESTX[est(it)], FOf(it).slice(1).filter(x => x[1] !== 'nota').map(x => x[0] + ': ' + (x[1] === 'precio' ? (it.precio ? money(it.precio) : '—') : (it[x[1]] || '—'))).join(' | ')])];
+    try { await navigator.clipboard.writeText(rows.map(r => r.map(q).join(',')).join('\n')); $('csvmsg').textContent = 'Copiado. Pégalo en Excel o Google Sheets.'; } catch (e) { $('csvmsg').textContent = 'No se pudo copiar en este visor.'; }
+  });
+  return draw;
+}

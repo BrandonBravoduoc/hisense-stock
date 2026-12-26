@@ -1,5 +1,5 @@
 // Inicio: resumen del día y del mes, avance de metas, stock y últimas ventas.
-import { $, esc, money, pct, today, longDate, ymLabel, dLabel, salesOf, sumT, sumQ, weeksOf, disp, est, boot, R } from './core.js';
+import { $, esc, money, pct, today, longDate, ymLabel, dLabel, salesOf, sumT, sumQ, weeksOf, disp, est, R } from './core.js';
 import * as C from './core.js';
 
 function draw() {
@@ -35,4 +35,4 @@ function draw() {
    <div class="card"><div class="ch"><h2>Últimas ventas</h2><a href="/historial.html">Ver historial</a></div>
     ${last.length ? last.map(v => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div><b>${esc(v.m)}</b><div class="sub">${v.f === td ? 'Hoy' : dLabel(v.f)} · ${esc(v.vend || '—')} · ${esc(v.tipo || '—')}</div></div><b class="num">${money(v.tot)}</b></div>`).join('') : '<p class="sub">Aún no hay ventas.</p>'}</div>`;
 }
-boot('inicio', draw);
+export function mount() { return draw; }
