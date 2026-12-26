@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vender · Stock y ventas Hisense</title>
+<meta name="theme-color" content="#007f7b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="hd"><div class="wrap">
+<div class="hd-top"><div><div class="k" id="fdate"></div><h1>Vender</h1></div>
+<div class="hd-act"><button class="sync" id="sync" type="button">Conectando…</button><button class="icb" id="theme" type="button"></button></div></div>
+<div><div class="lab">Total de la venta</div><div class="big num" id="htot">$0</div><div class="bk" id="hbk">Elige un modelo para empezar</div></div>
+<div id="note"></div>
+</div></header>
+<main class="wrap">
+<form id="sale" novalidate>
+<div class="card">
+<label class="fl">Buscar por código o modelo<input class="inp" id="iq" inputmode="search" autocomplete="off" placeholder="Código corto, código largo o modelo"></label>
+<label class="fl">Modelo<select class="inp" name="iid" required></select></label>
+<div class="mdl" style="margin-bottom:12px"><label class="fl" style="flex:1;margin:0">Precio unitario<span style="display:flex;gap:6px;align-items:center"><input class="inp num" type="number" name="p" min="0" inputmode="numeric" placeholder="Elige un modelo" readonly><button type="button" class="lnk" id="pedit" hidden>Cambiar</button></span></label>
+<div class="fl" style="margin:0">Cantidad<span class="step"><button type="button" id="qd" aria-label="Restar una unidad">−</button><input type="number" name="q" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" id="qi" aria-label="Sumar una unidad">+</button></span></div></div>
+<input type="hidden" name="f">
+</div>
+<div class="card">
+<div class="fl" style="margin-bottom:6px">Tipo de venta</div><div class="opts g3" id="tipos"></div>
+<div class="fl" style="margin-bottom:6px">Vendedor</div><div class="opts g4" id="vends" style="margin-bottom:0"></div>
+</div>
+<div class="card" style="padding:4px 14px">
+<label class="chk" id="cmrl"><span>Pago con tarjeta <b style="color:var(--cmr)">CMR</b><small id="cmrh">Aplica el precio CMR del modelo</small></span><input type="checkbox" name="cmr"></label>
+<label class="chk"><span>Cupón de descuento<small>10 % por unidad, tope $50.000</small></span><input type="checkbox" name="cup"></label>
+<label class="chk"><span>Venta de un día anterior<small>Días pasados de este mes que no se registraron</small></span><input type="checkbox" name="late"></label>
+<label class="fl" id="lated" hidden style="margin:0 0 12px">Fecha real de la venta<input class="inp" type="date" name="fl"></label>
+</div>
+<div class="card">
+<label class="fl">Descripción (opcional)<input class="inp" name="n" placeholder="N.º de boleta o detalle (sin datos del cliente)"></label>
+<div class="brk" id="brk"></div>
+<div class="acts"><button class="btn" type="button" id="sclr">Limpiar</button><button class="btn dark" type="submit" id="sbtn">Registrar venta</button></div>
+<p class="fmsg" id="smsg" role="status"></p>
+</div>
+</form>
+</main>
+<script type="module" src="/js/vender.js"></script>
+</body>
+</html>
