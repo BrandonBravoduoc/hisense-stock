@@ -27,8 +27,11 @@
 <div class="card">
 <label class="fl">Buscar por código o modelo<input class="inp" id="iq" inputmode="search" autocomplete="off" placeholder="Código corto, código largo o modelo"></label>
 <label class="fl">Modelo<select class="inp" name="iid" required></select></label>
-<div class="mdl" style="margin-bottom:12px"><label class="fl" style="flex:1;margin:0">Precio unitario<span style="display:flex;gap:6px;align-items:center"><input class="inp num" type="number" name="p" min="0" inputmode="numeric" placeholder="Elige un modelo" readonly><button type="button" class="lnk" id="pedit" hidden>Cambiar</button></span></label>
-<div class="fl" style="margin:0">Cantidad<span class="step"><button type="button" id="qd" aria-label="Restar una unidad">−</button><input type="number" name="q" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" id="qi" aria-label="Sumar una unidad">+</button></span></div></div>
+<div class="pq">
+<label class="fl" style="margin:0">Precio unitario<input class="inp num" type="number" name="p" min="0" inputmode="numeric" placeholder="Elige un modelo"></label>
+<div class="fl" style="margin:0">Cantidad<span class="step"><button type="button" id="qd" aria-label="Restar una unidad">−</button><input type="number" name="q" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" id="qi" aria-label="Sumar una unidad">+</button></span></div>
+</div>
+<p class="pnote" id="pnote"></p>
 <input type="hidden" name="f">
 </div>
 <div class="card">

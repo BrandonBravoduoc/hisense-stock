@@ -40,13 +40,15 @@ export function mount() {
     const c = calc(), it = byId(C.S, fs.elements.iid.value);
     $('brk').innerHTML = `<span>Subtotal (${c.q} × ${money(c.p)})</span><span class="n">${money(c.sub)}</span>${c.dcmr ? `<span class="d">Descuento CMR (${c.q} × ${money(c.dc)})</span><span class="n d">−${money(c.dcmr)}</span>` : ''}${fs.elements.cup.checked ? `<span class="d">Cupón (${c.q} × ${money(c.du)}${c.du === R.CUPMAX ? ', tope' : ''})</span><span class="n d">−${money(c.descu - c.dcmr)}</span>` : ''}<b>Total</b><b class="n">${money(c.tot)}</b>${stockLine(c)}`;
     $('htot').textContent = money(c.tot);
+    const pn = $('pnote'), ph = !it || !it.precio ? '' : c.p !== it.precio ? `<span class="pe">Precio cambiado para esta venta</span> · tienda ${money(it.precio)} · <button type="button" class="lnk" id="preset">Usar precio tienda</button>` : `Precio tienda${it.pi ? ` · internet ${money(it.pi)}` : ''}. Puedes cambiarlo solo para esta venta.`;
+    if (pn.innerHTML !== ph) pn.innerHTML = ph; // no reemplazar el botón mientras se toca
     $('hbk').textContent = it ? `${c.q} × ${money(c.p)}${c.dcmr ? ' · CMR −' + money(c.dcmr) : ''}${fs.elements.cup.checked ? ' · cupón −' + money(c.descu - c.dcmr) : ''} · ${it.modelo}` : 'Elige un modelo para empezar';
   }
   function loadPrice() {
     const it = byId(C.S, fs.elements.iid.value), p = fs.elements.p;
-    if (!it) { p.value = ''; p.readOnly = true; p.placeholder = 'Elige un modelo'; $('pedit').hidden = true; }
-    else if (it.precio) { p.value = it.precio; p.readOnly = true; $('pedit').hidden = false; }
-    else { p.value = ''; p.readOnly = false; p.placeholder = 'Escribe el precio'; $('pedit').hidden = true; msg('Este modelo no tiene precio tienda: escríbelo aquí o fíjalo en Stock › Precios.'); p.focus(); }
+    if (!it) { p.value = ''; p.placeholder = 'Elige un modelo'; }
+    else if (it.precio) { p.value = it.precio; }
+    else { p.value = ''; p.placeholder = 'Escribe el precio'; msg('Este modelo no tiene precio tienda: escríbelo aquí o fíjalo en Stock › Precios.'); p.focus(); }
     calcT();
   }
   let firstDraw = true;
@@ -68,7 +70,9 @@ export function mount() {
   $('qd').addEventListener('click', () => { fs.elements.q.value = Math.max(1, (Number(fs.elements.q.value) || 1) - 1); calcT(); });
   $('qi').addEventListener('click', () => { fs.elements.q.value = (Number(fs.elements.q.value) || 0) + 1; calcT(); });
   fs.elements.late.addEventListener('change', e => setLate(e.target.checked)); fs.elements.fl.addEventListener('change', setDate);
-  $('pedit').addEventListener('click', () => { const p = fs.elements.p; p.readOnly = false; $('pedit').hidden = true; p.focus(); p.select(); });
+  // El precio se edita directo en el campo; si difiere del precio tienda se avisa y se puede volver a él.
+  $('pnote').addEventListener('click', e => { if (e.target.id !== 'preset') return; const it = byId(C.S, fs.elements.iid.value); if (it) { fs.elements.p.value = it.precio; calcT(); } });
+  fs.elements.p.addEventListener('focus', e => e.target.select());
   fs.addEventListener('input', calcT); fs.addEventListener('change', calcT);
   fs.addEventListener('focusin', () => C.freshen()); // stock fresco al vender
   $('sclr').addEventListener('click', () => {
