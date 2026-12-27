@@ -224,3 +224,4 @@ body:has(.savebar:not([hidden])){padding-bottom:200px}
 .sc-ok{font-size:12px;font-weight:700;color:var(--ok)}
 .sc-goal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.sc-goal b{font-size:20px}
 .sc-all{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.sc-h{font-size:14px;font-weight:700;margin:10px 0 0}
