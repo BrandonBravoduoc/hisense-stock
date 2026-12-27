@@ -55,7 +55,9 @@ export function mount() {
   function draw() {
     const cv = fs.elements.iid.value;
     const opt = it => `<option value="${esc(it.id)}" ${it.id === cv ? 'selected' : ''}>${esc(it.modelo)} · ${it.web ? 'solo internet' : disp(it) > 0 ? disp(it) + ' en stock' : 'sin stock en tienda'}${it.precio ? ' · ' + money(it.precio) : ''}</option>`;
-    fs.elements.iid.innerHTML = '<option value="">Elige un modelo</option>' + groups(C.S.items).map(g => `<optgroup label="${esc(g.k)}">${g.l.map(opt).join('')}</optgroup>`).join('');
+    // Por sección: primero los modelos de la tienda y después los que se venden solo por internet (cada modelo una sola vez).
+    const sec = (xs, pre) => groups(xs).map(g => `<optgroup label="${pre}${esc(g.k)}">${g.l.map(opt).join('')}</optgroup>`).join('');
+    fs.elements.iid.innerHTML = '<option value="">Elige un modelo</option>' + sec(C.S.items.filter(x => !x.web), 'Tienda · ') + sec(C.S.items.filter(x => x.web), 'Solo internet · ');
     if (firstDraw) { firstDraw = false; loadPrice(); } else calcT();
   }
 
