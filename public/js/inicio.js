@@ -3,21 +3,32 @@ import { $, esc, money, pct, today, longDate, ymLabel, dLabel, salesOf, sumT, su
 import * as C from './core.js';
 
 /** Escala de sobrecumplimiento sobre la meta mensual: 100 % (meta), 120 %, 130 % y 150 %. Se recalcula sola al cargar otra meta. */
-const NIVELES = [1, 1.2, 1.3, 1.5];
-function sobre(T, meta, dl, cm) {
-  if (!meta) return `<div class="card"><div class="ch"><h2>Sobrecumplimiento</h2></div><p class="sub" style="margin:0">Carga la meta del mes en Metas para ver la escala de 120 %, 130 % y 150 %.</p></div>`;
-  const r = T / meta, next = NIVELES.find(n => r < n);
-  // Barra en 4 tramos iguales (0–100, 100–120, 120–130, 130–150 %) para que cada nivel se lea bien aunque estén cerca.
+const NIVELES = [1, 1.2, 1.3, 1.5], OBJETIVOS = [1.2, 1.3, 1.5];
+let scOpen = C.store.get('sh-sc-open', false);
+/**
+ * Sobrecumplimiento, desplegable. Cerrado muestra solo el objetivo en curso: 120 %; al lograrlo pasa a 130 % y luego a 150 %.
+ * Abierto muestra la escala completa (meta, 120, 130 y 150 %). Todo sale de la meta mensual, así que cambia al cargar otra meta.
+ */
+function sobre(T, meta, dl) {
+  if (!meta) return `<div class="card"><div class="ch"><h2>Sobrecumplimiento</h2></div><p class="sub" style="margin:0">Carga la meta del mes en Metas para ver los objetivos de 120 %, 130 % y 150 %.</p></div>`;
+  const r = T / meta, next = NIVELES.find(n => r < n), obj = OBJETIVOS.find(n => r < n);
   const tramos = [0, ...NIVELES], seg = 100 / NIVELES.length;
   let w = 100; for (let i = 0; i < NIVELES.length; i++) { if (r < tramos[i + 1]) { w = (i + (r - tramos[i]) / (tramos[i + 1] - tramos[i])) * seg; break; } }
-  const rows = NIVELES.map(n => { const obj = Math.round(meta * n), ok = T >= obj, falta = obj - T;
-    return `<div class="sct${ok ? ' done' : ''}${n === next ? ' next' : ''}"><span class="lv">${Math.round(n * 100)} %</span><span class="sub num">${n === 1 ? 'Meta ' : ''}${money(obj)}</span>
+  const rows = NIVELES.map(n => { const o = Math.round(meta * n), ok = T >= o, falta = o - T;
+    return `<div class="sct${ok ? ' done' : ''}${n === next ? ' next' : ''}"><span class="lv">${Math.round(n * 100)} %</span><span class="sub num">${n === 1 ? 'Meta ' : ''}${money(o)}</span>
      <span class="r">${ok ? '<b>Logrado</b>' : `<b>Faltan ${money(falta)}</b>${dl > 0 ? `<small>${money(Math.ceil(falta / dl))} por día</small>` : ''}`}</span></div>`; }).join('');
-  return `<div class="card"><div class="ch"><h2>Sobrecumplimiento</h2><b class="num" style="color:${r >= 1 ? 'var(--ok)' : 'var(--td)'}">${(r * 100).toFixed(1).replace('.', ',')} %</b></div>
-   <div class="sc-bar" role="img" aria-label="Cumplimiento ${Math.round(r * 100)} % de la meta, escala hasta 150 %"><i class="${r >= 1 ? 'ok' : ''}" style="width:${w}%"></i>
+  let head;
+  if (obj) {
+    const o = Math.round(meta * obj), falta = o - T, po = Math.min(100, T / o * 100), prev = OBJETIVOS.filter(n => r >= n);
+    head = `<div class="sc-obj"><span class="sc-tag">Objetivo ${Math.round(obj * 100)} %</span>${prev.length ? `<span class="sc-ok">${prev.map(n => Math.round(n * 100) + ' %').join(' y ')} logrado</span>` : ''}</div>
+     <div class="sc-goal"><b class="num">${money(o)}</b><span class="sub num">${money(T)} vendido · ${po.toFixed(0)} %</span></div>
+     <div class="prog"><i style="width:${po}%"></i></div>
+     <p class="sub" style="margin:8px 0 0">Faltan <b class="num" style="color:var(--ink)">${money(falta)}</b>${dl > 0 ? ` · ${money(Math.ceil(falta / dl))} por día en ${dl} ${dl === 1 ? 'día' : 'días'}` : ' · mes terminado'}</p>`;
+  } else head = `<div class="sc-obj"><span class="sc-tag ok">150 % superado</span></div><p class="sub" style="margin:8px 0 0">Vendiste ${money(T)}: ${(r * 100).toFixed(1).replace('.', ',')} % de la meta. Lograste todos los objetivos.</p>`;
+  return `<details class="card sc"${scOpen ? ' open' : ''}><summary><div class="ch" style="margin:0 0 8px"><h2>Sobrecumplimiento</h2><span class="sc-pc num" style="color:${r >= 1 ? 'var(--ok)' : 'var(--td)'}">${(r * 100).toFixed(1).replace('.', ',')} % de la meta<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>${head}</summary>
+   <div class="sc-all"><div class="sc-bar" role="img" aria-label="Cumplimiento ${Math.round(r * 100)} % de la meta, escala hasta 150 %"><i class="${r >= 1 ? 'ok' : ''}" style="width:${w}%"></i>
     ${NIVELES.map((n, i) => `<span class="sc-mk${r >= n ? ' on' : ''}${i === NIVELES.length - 1 ? ' end' : ''}" style="left:calc(${(i + 1) * seg}% - 1px)"><span>${n === 1 ? 'Meta' : Math.round(n * 100) + ' %'}</span></span>`).join('')}</div>
-   ${rows}
-   <p class="sub" style="margin:8px 0 0">${next ? `Próximo nivel: ${Math.round(next * 100)} % · quedan ${dl} ${dl === 1 ? 'día' : 'días'} del mes (incluye hoy).` : '¡Superaste el 150 % de la meta!'}</p></div>`;
+   ${rows}</div></details>`;
 }
 
 function draw() {
@@ -43,7 +54,7 @@ function draw() {
     <div class="prog"><i class="${p >= 100 ? 'ok' : ''}" style="width:${p}%"></i></div>
     <div class="ch" style="margin:8px 0 0"><b class="num" style="color:var(--td)">${meta ? pct(T, meta) : '—'}</b><span class="sub">${meta ? (T >= meta ? 'Meta cumplida' : 'Faltan ' + money(meta - T) + ' · ' + dl + (dl === 1 ? ' día' : ' días')) : 'Carga la meta en Metas'}</span></div>
    </a>
-   ${sobre(T, meta, dl, cm)}
+   ${sobre(T, meta, dl)}
    ${corte}
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
     <div class="card" style="margin:0 0 12px"><span class="sub">Esta semana</span><div style="font-size:18px;font-weight:800" class="num">${money(cw ? cw.tot : 0)}</div><span class="sub">${cw && cw.g ? 'meta ' + money(cw.g) + ' · ' + Math.round(cw.tot / cw.g * 100) + ' %' : 'sin meta'}</span></div>
@@ -54,4 +65,7 @@ function draw() {
    <div class="card"><div class="ch"><h2>Últimas ventas</h2><a href="/historial.html">Ver historial</a></div>
     ${last.length ? last.map(v => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><div><b>${esc(v.m)}</b><div class="sub">${v.f === td ? 'Hoy' : dLabel(v.f)} · ${esc(v.vend || '—')} · ${esc(v.tipo || '—')}</div></div><b class="num">${money(v.tot)}</b></div>`).join('') : '<p class="sub">Aún no hay ventas.</p>'}</div>`;
 }
-export function mount() { return draw; }
+export function mount() {
+  $('main').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('sc')) { scOpen = e.target.open; C.store.set('sh-sc-open', scOpen); } }, true);
+  return draw;
+}

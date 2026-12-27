@@ -215,3 +215,12 @@ body:has(.savebar:not([hidden])){padding-bottom:200px}
 .pq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 .pnote{margin:6px 0 12px;font-size:12px;color:var(--sub);min-height:16px}.pnote .lnk{min-height:28px;font-size:12px;padding:0}.pnote .pe{color:var(--amb);font-weight:700}
 .fl .inp,.fl select{color:var(--ink);font-weight:500}
+
+.sc summary{list-style:none;cursor:pointer}.sc summary::-webkit-details-marker{display:none}
+.sc-pc{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.chev{width:18px;height:18px;color:var(--sub);transition:transform .2s}.sc[open] .chev{transform:rotate(180deg)}
+.sc-obj{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.sc-tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:10px;background:var(--tl);color:var(--td)}.sc-tag.ok{background:var(--okl);color:var(--ok)}
+.sc-ok{font-size:12px;font-weight:700;color:var(--ok)}
+.sc-goal{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.sc-goal b{font-size:20px}
+.sc-all{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
