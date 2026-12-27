@@ -211,3 +211,7 @@ body:has(.savebar:not([hidden])){padding-bottom:200px}
 .sct{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .sct .lv{font-weight:800}.sct .r{text-align:right;font-variant-numeric:tabular-nums}.sct .r small{display:block;font-size:12px;color:var(--sub);font-weight:400}
 .sct.done .lv,.sct.done .r b{color:var(--ok)}.sct.next{background:var(--tl);margin:0 -14px;padding:9px 14px}
+
+.pq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.pnote{margin:6px 0 12px;font-size:12px;color:var(--sub);min-height:16px}.pnote .lnk{min-height:28px;font-size:12px;padding:0}.pnote .pe{color:var(--amb);font-weight:700}
+.fl .inp,.fl select{color:var(--ink);font-weight:500}
